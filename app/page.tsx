@@ -1,3 +1,4 @@
+import { FeaturedSection } from "@/components/home/featured-section"
 import { HeroBanner } from "@/components/home/hero-banner"
 import { Navbar } from "@/components/navbar"
 
@@ -8,6 +9,7 @@ export default function Page() {
 
       <main>
         <HeroBanner />
+        <FeaturedSection />
       </main>
     </div>
   )

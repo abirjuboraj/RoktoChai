@@ -184,8 +184,7 @@ export default function RegisterPage() {
                   className="cursor-pointer"
                 />
                 <p className="mt-1 truncate text-xs text-muted-foreground">
-                  {avatarName ||
-                    "Image will be uploaded when you create the account"}
+                  {avatarName}
                 </p>
               </div>
             </div>

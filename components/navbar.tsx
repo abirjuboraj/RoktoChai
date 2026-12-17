@@ -9,7 +9,7 @@ import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from "lucide-react"
 
 import { Logo } from "@/components/shared/logo"
 import { ThemeToggle } from "@/components/shared/theme-toggle"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { signOut, useSession } from "@/lib/auth-client"
 import { NAV_LINKS_AFTER_LOGIN, NAV_LINKS_BEFORE_LOGIN } from "@/lib/navigation"
 import { getPrimaryPillButtonClass } from "@/lib/styles"
@@ -183,9 +183,20 @@ export function Navbar({ user, onLogout }: NavbarProps) {
           {currentUser ? (
             <UserMenu user={currentUser} onLogout={handleLogout} />
           ) : (
-            <Link href="/login" className={loginButtonClass}>
-              Login
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link href="/login" className={loginButtonClass}>
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className={buttonVariants({
+                  variant: "outline",
+                  className: "rounded-full px-4 font-semibold",
+                })}
+              >
+                Register
+              </Link>
+            </div>
           )}
         </div>
 
@@ -221,13 +232,25 @@ export function Navbar({ user, onLogout }: NavbarProps) {
             {currentUser ? (
               <UserMenu user={currentUser} onLogout={handleLogout} />
             ) : (
-              <Link
-                href="/login"
-                onClick={() => setMobileOpen(false)}
-                className={cn(loginButtonClass, "w-full justify-center")}
-              >
-                Login
-              </Link>
+              <div className="flex flex-col gap-2">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(loginButtonClass, "w-full justify-center")}
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className={buttonVariants({
+                    variant: "outline",
+                    className: "w-full justify-center rounded-full font-semibold",
+                  })}
+                >
+                  Register
+                </Link>
+              </div>
             )}
           </div>
         </div>
