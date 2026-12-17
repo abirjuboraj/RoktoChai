@@ -17,6 +17,8 @@ Only decisions that have been discussed and approved are recorded here.
 | 11 | Role authority | JWT payload | Better Auth's `jwt()` plugin embeds the role; the backend authorizes from the verified token without a DB lookup. Role changes require a fresh token. |
 | 12 | MongoDB connection | Cached, fail-fast client | `src/config/db.ts` connects once, de-duplicates concurrent attempts, throws on failure, and is awaited at startup and per serverless request. |
 | 13 | API base path | `/api/v1` | All routers are registered through `src/routes/index.ts`, mounted at `/api/v1`. |
+| 20 | Ownership key | Immutable user id from JWT | Donation requests store `requesterId`; name/email from the client payload are ignored. |
+| 21 | Frontend write path | Server action with server-side JWT | `lib/server.ts` + `lib/action/donation-requests.ts`, following fixmate's split; the token never reaches browser code. |
 | 14 | UI colour palette | Warm ivory + crimson + amber | Recorded in `docs/design/design-system.md` and applied to shadcn tokens in `app/globals.css`. |
 | 15 | Logo | Hand-built inline SVG | Drop + care cross mark with the brand gradient; no copied asset or external template. |
 | 16 | Navbar motion | CSS / `tw-animate-css` only | No framer-motion added yet; can be introduced later for sections that benefit from it. |

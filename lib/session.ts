@@ -43,7 +43,7 @@ export async function requireDashboardRole(
   const user = await requireDashboardUser(callbackURL)
 
   if (!allowedRoles.includes(user.role)) {
-    redirect("/dashboard")
+    redirect("/unauthorized")
   }
 
   return user

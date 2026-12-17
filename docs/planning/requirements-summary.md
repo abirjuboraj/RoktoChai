@@ -93,6 +93,8 @@ checks read the **JWT payload**.
 
 ## Open decisions
 
-1. Ownership key on donation requests/funds (user id vs email).
-2. Exact routes for the pages the PDF does not name.
-3. The role/permission conflicts listed above.
+1. Exact routes for the pages the PDF does not name.
+2. The role/permission conflicts listed above.
+
+Resolved: ownership uses the immutable user id from the verified JWT
+(`requesterId`), not the client-supplied email.

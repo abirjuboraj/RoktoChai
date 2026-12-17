@@ -1,4 +1,4 @@
-import type { DashboardNavItem, NavLink, NavUser, UserRole } from "@/types"
+import type { DashboardNavItem, NavLink, UserRole } from "@/types"
 
 // Central place for navigation-related values. When the real pages are added,
 // only the hrefs here need to change — the navbar reads from these constants.

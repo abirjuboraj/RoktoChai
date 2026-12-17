@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { createDonationRequest } from "@/lib/api/donation-requests"
+import { createDonationRequest } from "@/lib/action/donation-requests"
 import { BLOOD_GROUPS } from "@/lib/constants"
 import {
   getPrimaryPillButtonClass,
@@ -105,7 +105,6 @@ export function CreateRequestClient({ user }: { user: DashboardUser }) {
         requestMessage: requestMessage.trim(),
         donationStatus: "pending",
       }
-      console.log("payload", payload)
 
       const result = await createDonationRequest(payload)
 
@@ -451,7 +450,7 @@ export function CreateRequestClient({ user }: { user: DashboardUser }) {
                   <span className="text-right font-medium text-foreground">
                     {recipientDistrict && recipientUpazila
                       ? `${recipientUpazila}, ${recipientDistrict}`
-                      : "Select district & upazila"}
+                      : "Not set yet"}
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">

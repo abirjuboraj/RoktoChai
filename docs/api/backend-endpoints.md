@@ -1,0 +1,91 @@
+# Backend API — RoktoChai server
+
+Base URL: `/api/v1` (plus `GET /` welcome and `GET /api/v1/health`).
+All responses use `{ success, message?, data? }`; errors use
+`{ success: false, statusCode, message, errors, stack? (dev only) }`.
+
+## Authentication
+
+- JWTs are minted by the Next.js frontend's Better Auth `jwt()` plugin.
+- `src/middlewares/auth.middleware.ts` verifies them with `jose` against
+  `<CLIENT_ORIGIN first entry>/api/auth/jwks` — no shared secret.
+- `req.user` is built from the verified payload: `id`, `name`, `email`,
+  `role`, `status`, `image`. Roles and status come from the JWT payload.
+- Blocked users are rejected by `verifyActive`. A role/status change takes
+  effect when the user gets a fresh token.
+
+## Middleware chain
+
+| Middleware | Purpose |
+| --- | --- |
+| `verifyToken` | Requires a valid Bearer JWT (401 otherwise) |
+| `requireRoles(...roles)` / `verifyDonor` / `verifyVolunteer` / `verifyAdmin` / `verifyStaff` | Role checks (403 otherwise) |
+| `verifyActive` | Blocks users whose JWT status is `blocked` (403) |
+| `optionalAuth` | Populates `req.user` when a token is present |
+| `asyncHandler` | Forwards rejected async handlers to the error middleware |
+| `notFoundMiddleware` / `errorMiddleware` | Consistent JSON 404/500 responses |
+
+## Donation requests — `/api/v1/donation-requests`
+
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| GET | `/public` | none | Only `pending` requests |
+| GET | `/mine` | token | Own requests; `?status=pending\|inprogress\|done\|canceled` |
+| GET | `/all` | admin/volunteer | All requests; same status filter |
+| GET | `/:id` | token | Private details page data |
+| POST | `/` | donor/admin, active | Create request; status forced to `pending` |
+| PATCH | `/:id` | owner, active | Edit own pending request |
+| DELETE | `/:id` | owner | Delete own request |
+| PATCH | `/:id/donate` | donor/admin, active | `pending → inprogress`; stores donor name/email/id from JWT |
+| PATCH | `/:id/status` | token, active | Donor: own `inprogress → done/canceled`; staff: all requests |
+
+Create payload (from `CreateDonationRequestPayload` on the client):
+`recipientName`, `recipientDistrict`, `recipientUpazila`, `hospitalName`,
+`fullAddressLine`, `bloodGroup`, `donationDate` (`YYYY-MM-DD`),
+`donationTime` (`HH:mm`), `requestMessage`.
+`requesterName`/`requesterEmail` from the client are **ignored** — the server
+uses the verified JWT identity. `donationStatus` is always forced to `pending`.
+
+Ownership is stored as `requesterId` (immutable user id from the JWT), resolving
+the previously open "id vs email" decision.
+
+## Users — `/api/v1/users`
+
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| GET | `/me` | token | Current profile |
+| PATCH | `/me` | token | Update name/image/blood group/district/upazila; email/role/status never accepted |
+| GET | `/` | admin | All users; `?status=active\|blocked`, `?search=` |
+| PATCH | `/:id/role` | admin | `donor`/`volunteer`/`admin`; cannot change self |
+| PATCH | `/:id/status` | admin | `active`/`blocked`; cannot block self |
+
+## Funding — `/api/v1/fundings`
+
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| GET | `/` | token | All funds + `total` |
+| POST | `/` | token, active | Record a funding with amount + transaction id |
+
+**PLACEHOLDER:** SSLCommerz checkout/verification is not implemented. The endpoint
+currently trusts a client-supplied `transactionId`. Replace it with verified
+payment callbacks when SSLCommerz credentials and webhook handling are ready.
+
+## Collections
+
+- `donationRequests` — request fields, `donationStatus`, donor info, timestamps
+- `user` — Better Auth collection (`role`, `status`, blood group, district, upazila)
+- `fundings` — amount, currency, transaction id, payment status, timestamps
+
+## Frontend wiring
+
+The create-donation-request form calls a server action in
+`lib/action/donation-requests.ts`. The action uses `protectedMutation` from
+`lib/server.ts`, which reads the Better Auth JWT server-side via
+`auth.api.getToken({ headers })` and attaches it as a Bearer token. `lib/api/`
+remains for read-side helpers (for example `locations.ts`).
+
+## Not implemented yet
+
+Search donors, the AI chatbot, SSLCommerz verification, and the other dashboard
+tables (they still show placeholders). These are intentionally out of scope for
+this backend pass.

@@ -80,7 +80,7 @@ workflow requires a manual `npm run build`.
 
 ## Current scope boundary
 
-Beyond the health check, the scaffold contains no API endpoints, business logic,
-authentication/authorization, JWT handling, database models/schemas, queries,
-repositories, payments, or chatbot functionality. Those are implemented only after
-their designs are discussed and approved.
+Feature APIs for donation requests, users, and fundings are now implemented.
+See `docs/api/backend-endpoints.md` for the endpoint inventory, middleware chain,
+and placeholder boundaries. Search donors, the AI chatbot, and payment-gateway
+verification are still out of scope.
