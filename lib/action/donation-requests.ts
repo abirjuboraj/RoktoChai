@@ -34,6 +34,7 @@ export async function createDonationRequest(
   if (result.success === true) {
     revalidatePath("/dashboard")
     revalidatePath("/dashboard/my-donation-requests")
+    revalidatePath("/dashboard/all-blood-donation-request")
   }
 
   return toActionResult(result, "Could not submit donation request")
@@ -52,6 +53,7 @@ export async function updateDonationRequest(
   if (result.success === true) {
     revalidatePath("/dashboard")
     revalidatePath("/dashboard/my-donation-requests")
+    revalidatePath("/dashboard/all-blood-donation-request")
     revalidatePath(`/dashboard/edit-donation-request/${id}`)
   }
 
@@ -71,6 +73,7 @@ export async function updateDonationRequestStatus(
   if (result.success === true) {
     revalidatePath("/dashboard")
     revalidatePath("/dashboard/my-donation-requests")
+    revalidatePath("/dashboard/all-blood-donation-request")
   }
 
   return toActionResult(result, "Could not update donation status")
@@ -87,6 +90,7 @@ export async function deleteDonationRequest(
   if (result.success === true) {
     revalidatePath("/dashboard")
     revalidatePath("/dashboard/my-donation-requests")
+    revalidatePath("/dashboard/all-blood-donation-request")
   }
 
   return toActionResult(result, "Could not delete donation request")

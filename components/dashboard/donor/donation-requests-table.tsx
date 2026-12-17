@@ -52,10 +52,12 @@ import type { DonationRequest } from "@/types"
 // Reusable table shared between My Donation Requests and the Donor Dashboard Home page.
 export function DonationRequestsTable({
   requests,
+  allowManageActions = true,
   emptyTitle = "No donation requests found",
   emptyDescription = "Create a blood donation request to see it listed here.",
 }: {
   requests: DonationRequest[]
+  allowManageActions?: boolean
   emptyTitle?: string
   emptyDescription?: string
 }) {
@@ -131,7 +133,9 @@ export function DonationRequestsTable({
                 <TableHead>Blood Group</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Donor Information</TableHead>
-                <TableHead className="pr-5 text-right">Actions</TableHead>
+                {allowManageActions ? (
+                  <TableHead className="pr-5 text-right">Actions</TableHead>
+                ) : null}
               </TableRow>
             </TableHeader>
 
@@ -221,55 +225,57 @@ export function DonationRequestsTable({
                       )}
                     </TableCell>
 
-                    <TableCell className="pr-5 text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          disabled={isBusy}
-                          aria-label={`Actions for ${request.recipientName}`}
-                          className={buttonVariants({
-                            variant: "ghost",
-                            size: "icon-sm",
-                            className: "cursor-pointer rounded-full",
-                          })}
-                        >
-                          <MoreVertical className="size-4" />
-                        </DropdownMenuTrigger>
-
-                        <DropdownMenuContent align="end" className="w-40">
-                          <DropdownMenuItem
-                            render={
-                              <Link
-                                href={`/donation-requests/${request._id}`}
-                              />
-                            }
+                    {allowManageActions ? (
+                      <TableCell className="pr-5 text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            disabled={isBusy}
+                            aria-label={`Actions for ${request.recipientName}`}
+                            className={buttonVariants({
+                              variant: "ghost",
+                              size: "icon-sm",
+                              className: "cursor-pointer rounded-full",
+                            })}
                           >
-                            <Eye className="size-4" />
-                            View Details
-                          </DropdownMenuItem>
+                            <MoreVertical className="size-4" />
+                          </DropdownMenuTrigger>
 
-                          <DropdownMenuItem
-                            render={
-                              <Link
-                                href={`/dashboard/edit-donation-request/${request._id}`}
-                              />
-                            }
-                          >
-                            <Pencil className="size-4" />
-                            Edit
-                          </DropdownMenuItem>
+                          <DropdownMenuContent align="end" className="w-40">
+                            <DropdownMenuItem
+                              render={
+                                <Link
+                                  href={`/donation-requests/${request._id}`}
+                                />
+                              }
+                            >
+                              <Eye className="size-4" />
+                              View Details
+                            </DropdownMenuItem>
 
-                          <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              render={
+                                <Link
+                                  href={`/dashboard/edit-donation-request/${request._id}`}
+                                />
+                              }
+                            >
+                              <Pencil className="size-4" />
+                              Edit
+                            </DropdownMenuItem>
 
-                          <DropdownMenuItem
-                            variant="destructive"
-                            onClick={() => setDeleteTarget(request)}
-                          >
-                            <Trash2 className="size-4" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
+                            <DropdownMenuSeparator />
+
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onClick={() => setDeleteTarget(request)}
+                            >
+                              <Trash2 className="size-4" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    ) : null}
                   </TableRow>
                 )
               })}
