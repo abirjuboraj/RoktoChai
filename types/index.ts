@@ -40,6 +40,20 @@ export type DashboardUser = {
   status: UserStatus
 }
 
+export type UserProfile = DashboardUser & {
+  bloodGroup?: BloodGroup | "" | null
+  district?: string | null
+  upazila?: string | null
+}
+
+export type UpdateProfilePayload = {
+  name: string
+  image?: string
+  bloodGroup?: BloodGroup | ""
+  district?: string
+  upazila?: string
+}
+
 export type DashboardNavIcon =
   | "home"
   | "profile"

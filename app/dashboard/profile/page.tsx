@@ -1,9 +1,12 @@
 import { ProfileClient } from "@/components/dashboard/shared/profile-client"
+import { getMyProfile } from "@/lib/api/users"
 import { requireDashboardUser } from "@/lib/session"
 
-// Server Component: fetches the user on the server and passes it to the client form.
+// Server Component: verifies the signed-in user, fetches their full profile,
+// and passes it to the interactive client form.
 export default async function ProfilePage() {
-  const user = await requireDashboardUser("/dashboard/profile")
+  const sessionUser = await requireDashboardUser("/dashboard/profile")
+  const profile = (await getMyProfile()) ?? sessionUser
 
-  return <ProfileClient user={user} />
+  return <ProfileClient user={profile} />
 }
