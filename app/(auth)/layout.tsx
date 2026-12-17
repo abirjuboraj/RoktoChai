@@ -1,0 +1,17 @@
+export default function AuthLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <main className="relative flex min-h-svh items-center justify-center overflow-hidden px-5 py-12">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 size-125 -translate-x-1/2 rounded-full bg-primary/8 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-48 right-0 size-100 rounded-full bg-amber-400/10 blur-3xl"
+      />
+      <div className="relative w-full max-w-md">{children}</div>
+    </main>
+  )
+}

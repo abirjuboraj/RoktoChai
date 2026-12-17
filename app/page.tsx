@@ -1,19 +1,24 @@
-import { Button } from "@/components/ui/button"
+import { Navbar } from "@/components/navbar"
 
+// To preview the signed-in navbar, pass `user={DEMO_USER}` (from
+// "@/lib/navigation"). Real session wiring replaces this when auth is added.
 export default function Page() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
+    <div className="min-h-svh">
+      <Navbar />
+
+      <main className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">
+          Homepage preview
+        </p>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-6xl">
+          Every drop counts.
+        </h1>
+        <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">
+          The navbar is ready in both signed-out and signed-in states. The rest of
+          the homepage sections come next.
+        </p>
+      </main>
     </div>
   )
 }

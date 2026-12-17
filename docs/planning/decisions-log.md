@@ -6,7 +6,7 @@ Only decisions that have been discussed and approved are recorded here.
 | --- | --- | --- | --- |
 | 1 | Repositories | Separate client and server repositories | `RoktoChai` (frontend) and `RoktoChai-server` (backend), matching the PDF's two repository links. |
 | 2 | Backend language | TypeScript | See `docs/architecture/backend-setup.md`. |
-| 3 | Backend runtime | `nodemon` + `tsx` for dev; `tsc --noEmit` for type checking; `tsc` build to `dist/`; `node dist/server.js` in production | See `docs/architecture/backend-setup.md`. |
+| 3 | Backend runtime | `nodemon` + `tsx` for dev; `tsc --noEmit` for type checking; `tsc` build to `dist/`; production start auto-builds then runs `node dist/server.js` | See `docs/architecture/backend-setup.md`. |
 | 4 | Database access | Native `mongodb` driver | See `docs/architecture/backend-setup.md`. |
 | 5 | JWT verification | `jose` + JWKS from the frontend's `/api/auth/jwks` | See `docs/architecture/backend-setup.md`. |
 | 6 | Validation library | None for now | See `docs/architecture/backend-setup.md`. |
@@ -15,3 +15,11 @@ Only decisions that have been discussed and approved are recorded here.
 | 9 | UI library | ShadCn UI | Keep the already-installed shadcn/ui setup; component source is owned by the project and can be restyled for a unique design. No competing provider/theme system is added. |
 | 10 | Payment gateway | SSLCommerz | Recommended by the PDF; supports Bangladeshi payment methods. |
 | 11 | Role authority | JWT payload | Better Auth's `jwt()` plugin embeds the role; the backend authorizes from the verified token without a DB lookup. Role changes require a fresh token. |
+| 12 | MongoDB connection | Cached, fail-fast client | `src/config/db.ts` connects once, de-duplicates concurrent attempts, throws on failure, and is awaited at startup and per serverless request. |
+| 13 | API base path | `/api/v1` | All routers are registered through `src/routes/index.ts`, mounted at `/api/v1`. |
+| 14 | UI colour palette | Warm ivory + crimson + amber | Recorded in `docs/design/design-system.md` and applied to shadcn tokens in `app/globals.css`. |
+| 15 | Logo | Hand-built inline SVG | Drop + care cross mark with the brand gradient; no copied asset or external template. |
+| 16 | Navbar motion | CSS / `tw-animate-css` only | No framer-motion added yet; can be introduced later for sections that benefit from it. |
+| 17 | Auth stack | Better Auth + MongoDB adapter + JWT plugin | Same structure as fixmate; default role changed to `donor`, and the extra user fields match the PDF. |
+| 18 | Auth routes | `/login`, `/register` | Pages use RoktoChai's own design, not fixmate's UI. |
+| 19 | Registration fields | name/email/password + blood group/district/upazila | Avatar upload and geocode-backed selects deferred; documented in `docs/authentication/better-auth.md`. |

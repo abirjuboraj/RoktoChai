@@ -18,7 +18,7 @@ implementation is included.
 | Development | `nodemon` + `tsx` | Requested setup: auto-restart while executing TypeScript directly. |
 | Type checking | `tsc --noEmit` | Separate check from the production build. |
 | Production build | `tsc` emitting to `dist/` | Standard compiled JavaScript output. |
-| Production start | `node dist/server.js` | Runs the compiled JavaScript with Node. |
+| Production start | `npm run build && node dist/server.js` | Builds automatically, then runs the compiled JavaScript with Node — no manual build step. |
 | Database driver | Native `mongodb` driver | Keeps the data layer thin, with typed query functions in `src/models/`. |
 | JWT verification | `jose` + JWKS from the frontend's `/api/auth/jwks` | No shared secret; satisfies the PDF's JWT challenge. Requires `CLIENT_ORIGIN`. |
 | Validation library | None for now | Keep dependencies minimal; add only when a need is approved. |
@@ -33,8 +33,9 @@ RoktoChai-server/
 ├── src/
 │   ├── app.ts            # Express app: CORS, body parsers, 404 fallback
 │   ├── server.ts         # Local entry point: dotenv + listen()
-│   ├── config/           # Reserved for configuration modules
-│   ├── routes/           # Reserved for route definitions
+│   ├── config/db.ts      # Cached MongoDB connection + accessors
+│   ├── routes/index.ts   # Aggregator mounted at /api/v1
+│   ├── routes/health.routes.ts  # GET /api/v1/health status check
 │   ├── controllers/      # Reserved for HTTP handlers
 │   ├── models/           # Reserved for MongoDB query functions
 │   ├── middlewares/      # Reserved for request/response middleware
@@ -54,8 +55,30 @@ RoktoChai-server/
 - `MONGODB_URI` — connection string (intentionally blank)
 - `DB_NAME` — database name (intentionally blank)
 
+## MongoDB connection infrastructure
+
+`src/config/db.ts` owns one cached `MongoClient` and `Db` instance. It validates
+`MONGODB_URI` and `DB_NAME` when connecting, de-duplicates concurrent connection
+attempts with a shared promise, throws on failure so startup fails fast, and exposes
+`connectToMongoDB()`, `getDB()`, `getClient()`, and `disconnectFromMongoDB()`.
+
+- `src/server.ts` awaits `connectToMongoDB()` before `app.listen()` and closes the
+  connection on SIGINT/SIGTERM.
+- `src/app.ts` awaits the same (idempotent) connection per request so Vercel
+  serverless invocations are connected, and returns JSON errors from its final
+  error handler.
+- All routes are mounted under `/api/v1` via `src/routes/index.ts`. Currently:
+  - `GET /api/v1` → base "API v1 is running" response
+  - `GET /api/v1/health` → `{ success, message, timestamp }`
+
+The connection logs `[RoktoChai DB] connected to MongoDB` once on the first successful
+connection. `npm run dev` (nodemon + tsx) hot-reloads TypeScript directly with no build;
+`npm start` rebuilds automatically before running the compiled output, so neither
+workflow requires a manual `npm run build`.
+
 ## Current scope boundary
 
-The scaffold contains no API endpoints, business logic, authentication/authorization,
-JWT handling, database connection or models, queries, repositories, payments, or chatbot
-functionality. Those are implemented only after their designs are discussed and approved.
+Beyond the health check, the scaffold contains no API endpoints, business logic,
+authentication/authorization, JWT handling, database models/schemas, queries,
+repositories, payments, or chatbot functionality. Those are implemented only after
+their designs are discussed and approved.
