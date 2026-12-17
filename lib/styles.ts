@@ -24,3 +24,9 @@ export function getSecondaryPillButtonClass(
     className
   )
 }
+
+export const SELECT_FIELD_CLASS =
+  "flex h-10 w-full items-center justify-between rounded-xl border border-input bg-background/80 px-3 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+
+export const TEXTAREA_FIELD_CLASS =
+  "flex min-h-28 w-full rounded-xl border border-input bg-background/80 px-3.5 py-2.5 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"

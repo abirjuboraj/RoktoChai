@@ -1,6 +1,8 @@
-import { DashboardPagePlaceholder } from "@/components/dashboard/page-placeholder"
+"use client"
 
-export default function AllUsersPage() {
+import { DashboardPagePlaceholder } from "@/components/dashboard/shared/page-placeholder"
+
+export function AllUsersClient() {
   return (
     <DashboardPagePlaceholder
       title="All Users"

@@ -1,12 +1,9 @@
-import { DashboardPagePlaceholder } from "@/components/dashboard/page-placeholder"
+import { ProfileClient } from "@/components/dashboard/shared/profile-client"
+import { requireDashboardUser } from "@/lib/session"
 
-export default function ProfilePage() {
-  return (
-    <DashboardPagePlaceholder
-      title="My Profile"
-      route="/dashboard/profile"
-      allowedRoles="Donor • Admin • Volunteer"
-      description="View and update your name, avatar, blood group, district, and upazila with an edit/save toggle. Email stays read-only."
-    />
-  )
+// Server Component: fetches the user on the server and passes it to the client form.
+export default async function ProfilePage() {
+  const user = await requireDashboardUser("/dashboard/profile")
+
+  return <ProfileClient user={user} />
 }

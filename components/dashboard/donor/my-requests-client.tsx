@@ -1,6 +1,8 @@
-import { DashboardPagePlaceholder } from "@/components/dashboard/page-placeholder"
+"use client"
 
-export default function MyDonationRequestsPage() {
+import { DashboardPagePlaceholder } from "@/components/dashboard/shared/page-placeholder"
+
+export function MyRequestsClient() {
   return (
     <DashboardPagePlaceholder
       title="My Donation Requests"

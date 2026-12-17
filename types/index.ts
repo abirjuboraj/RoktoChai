@@ -54,6 +54,28 @@ export type DashboardNavItem = {
   roles: UserRole[]
 }
 
+export type DonationStatus = "pending" | "inprogress" | "done" | "canceled"
+
+export type CreateDonationRequestPayload = {
+  requesterName: string
+  requesterEmail: string
+  recipientName: string
+  recipientDistrict: string
+  recipientUpazila: string
+  hospitalName: string
+  fullAddressLine: string
+  bloodGroup: BloodGroup
+  donationDate: string
+  donationTime: string
+  requestMessage: string
+  donationStatus: "pending"
+}
+
+export type ApiActionResult = {
+  success: boolean
+  message: string
+}
+
 export type SectionContainerProps = {
   id?: string
   children: React.ReactNode

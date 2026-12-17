@@ -1,12 +1,19 @@
-import { DashboardPagePlaceholder } from "@/components/dashboard/page-placeholder"
+import { AdminHomeView } from "@/components/dashboard/admin/admin-home-view"
+import { DonorHomeView } from "@/components/dashboard/donor/donor-home-view"
+import { VolunteerHomeView } from "@/components/dashboard/volunteer/volunteer-home-view"
+import { requireDashboardUser } from "@/lib/session"
 
-export default function DashboardHomePage() {
-  return (
-    <DashboardPagePlaceholder
-      title="Dashboard Home"
-      route="/dashboard"
-      allowedRoles="Donor • Admin • Volunteer"
-      description="Welcome section, recent donation requests (for donors), and featured statistics & charts (for admin and volunteers) will live here."
-    />
-  )
+// Server Component: picks the role-specific home view on the server.
+export default async function DashboardHomePage() {
+  const user = await requireDashboardUser("/dashboard")
+
+  if (user.role === "admin") {
+    return <AdminHomeView userName={user.name} />
+  }
+
+  if (user.role === "volunteer") {
+    return <VolunteerHomeView userName={user.name} />
+  }
+
+  return <DonorHomeView userName={user.name} />
 }

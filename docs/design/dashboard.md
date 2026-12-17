@@ -5,14 +5,23 @@ feature UIs and backend APIs pending).
 
 ## Files
 
-| File | Purpose |
-| --- | --- |
-| `app/dashboard/layout.tsx` | Server-side Better Auth session guard (`auth.api.getSession`) and user mapping |
-| `components/dashboard/dashboard-shell.tsx` | Responsive full-width shell: floating sidebar rail (`lg+`) and slide-over drawer (`< lg`) |
-| `components/dashboard/dashboard-sidebar.tsx` | Brand header, user profile spotlight card, role-filtered navigation, and bottom action dock |
-| `components/dashboard/page-placeholder.tsx` | Reusable boilerplate view for verifying dashboard routes before API integration |
-| `lib/navigation.ts` | `DASHBOARD_NAV_ITEMS` and `getDashboardNavLinks(role)` |
-| `types/index.ts` | `DashboardUser`, `DashboardNavIcon`, `DashboardNavItem` |
+| File | Kind | Purpose |
+| --- | --- | --- |
+| `lib/session.ts` | Server | `requireDashboardUser` and `requireDashboardRole` Better Auth guards |
+| `app/dashboard/layout.tsx` | Server | Auth guard + `<DashboardShell>` wrapper |
+| `app/dashboard/page.tsx` | Server | Switches between Donor, Admin, and Volunteer home views |
+| `app/dashboard/profile/page.tsx` | Server | Shared profile route |
+| `app/dashboard/(donor)/*` | Server | Donor-only layout guard + `my-donation-requests`, `create-donation-request` |
+| `app/dashboard/(admin)/*` | Server | Admin-only layout guard + `all-users` |
+| `app/dashboard/(staff)/*` | Server | Admin/Volunteer layout guard + `all-blood-donation-request` |
+| `components/dashboard/shared/dashboard-shell.tsx` | Client | Responsive full-width shell: floating sidebar rail (`lg+`) and slide-over drawer (`< lg`) |
+| `components/dashboard/shared/dashboard-sidebar.tsx` | Client | Brand header, user profile spotlight card, role-filtered navigation, and bottom action dock |
+| `components/dashboard/shared/page-placeholder.tsx` | Server | Reusable boilerplate view for verifying dashboard routes before API integration |
+| `components/dashboard/shared/profile-client.tsx` | Client | Shared profile view (all roles) |
+| `components/dashboard/shared/all-requests-client.tsx` | Client | Shared all-requests view (Admin & Volunteer) |
+| `components/dashboard/donor/*` | Server / Client | `donor-home-view.tsx` (Server), `my-requests-client.tsx` (Client), `create-request-client.tsx` (Client) |
+| `components/dashboard/admin/*` | Server / Client | `admin-home-view.tsx` (Server), `all-users-client.tsx` (Client) |
+| `components/dashboard/volunteer/*` | Server | `volunteer-home-view.tsx` (Server) |
 
 ## PDF requirements covered
 

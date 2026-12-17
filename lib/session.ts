@@ -1,0 +1,50 @@
+import { headers } from "next/headers"
+import { redirect } from "next/navigation"
+
+import { auth } from "@/lib/auth"
+import type { DashboardUser, UserRole, UserStatus } from "@/types"
+
+// Server-only helper to read the signed-in user from Better Auth.
+// Redirects to /login when no session exists so private routes stay protected
+// without flashing or redirecting logged-in users on page reload.
+export async function requireDashboardUser(
+  callbackURL = "/dashboard"
+): Promise<DashboardUser> {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
+
+  if (!session?.user) {
+    redirect(`/login?callbackURL=${encodeURIComponent(callbackURL)}`)
+  }
+
+  const sessionUser = session.user as {
+    name: string
+    email: string
+    image?: string | null
+    role?: UserRole
+    status?: UserStatus
+  }
+
+  return {
+    name: sessionUser.name,
+    email: sessionUser.email,
+    image: sessionUser.image ?? null,
+    role: sessionUser.role ?? "donor",
+    status: sessionUser.status ?? "active",
+  }
+}
+
+// Server-only role guard for role-specific dashboard route groups.
+export async function requireDashboardRole(
+  allowedRoles: UserRole[],
+  callbackURL = "/dashboard"
+): Promise<DashboardUser> {
+  const user = await requireDashboardUser(callbackURL)
+
+  if (!allowedRoles.includes(user.role)) {
+    redirect("/dashboard")
+  }
+
+  return user
+}
