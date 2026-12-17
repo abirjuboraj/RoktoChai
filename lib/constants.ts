@@ -21,5 +21,5 @@ export const DONATION_STATUS_FILTERS: readonly {
   { value: "pending", label: "Pending" },
   { value: "inprogress", label: "In Progress" },
   { value: "done", label: "Done" },
-  { value: "canceled", label: "Canceled" },
+  { value: "cancelled", label: "Cancelled" },
 ] as const

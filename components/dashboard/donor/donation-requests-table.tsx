@@ -3,7 +3,15 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { Check, Eye, Loader2, Pencil, Trash2, X } from "lucide-react"
+import {
+  Check,
+  Eye,
+  Loader2,
+  MoreVertical,
+  Pencil,
+  Trash2,
+  X,
+} from "lucide-react"
 import { toast } from "sonner"
 
 import { BloodGroupBadge } from "@/components/shared/blood-group-badge"
@@ -21,6 +29,13 @@ import {
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
   Table,
   TableBody,
   TableCell,
@@ -32,7 +47,6 @@ import {
   deleteDonationRequest,
   updateDonationRequestStatus,
 } from "@/lib/action/donation-requests"
-import { cn } from "@/lib/utils"
 import type { DonationRequest } from "@/types"
 
 // Reusable table shared between My Donation Requests and the Donor Dashboard Home page.
@@ -207,40 +221,54 @@ export function DonationRequestsTable({
                       )}
                     </TableCell>
 
-                    <TableCell className="pr-5">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Link
-                          href={`/donation-requests/${request._id}`}
-                          className={cn(
-                            buttonVariants({ variant: "outline", size: "xs" })
-                          )}
-                        >
-                          <Eye className="size-3.5" />
-                          View
-                        </Link>
-
-                        <Link
-                          href={`/dashboard/edit-donation-request/${request._id}`}
-                          className={cn(
-                            buttonVariants({ variant: "outline", size: "xs" })
-                          )}
-                        >
-                          <Pencil className="size-3.5" />
-                          Edit
-                        </Link>
-
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="xs"
+                    <TableCell className="pr-5 text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
                           disabled={isBusy}
-                          onClick={() => setDeleteTarget(request)}
-                          className="cursor-pointer"
+                          aria-label={`Actions for ${request.recipientName}`}
+                          className={buttonVariants({
+                            variant: "ghost",
+                            size: "icon-sm",
+                            className: "cursor-pointer rounded-full",
+                          })}
                         >
-                          <Trash2 className="size-3.5" />
-                          Delete
-                        </Button>
-                      </div>
+                          <MoreVertical className="size-4" />
+                        </DropdownMenuTrigger>
+
+                        <DropdownMenuContent align="end" className="w-40">
+                          <DropdownMenuItem
+                            render={
+                              <Link
+                                href={`/donation-requests/${request._id}`}
+                              />
+                            }
+                          >
+                            <Eye className="size-4" />
+                            View Details
+                          </DropdownMenuItem>
+
+                          <DropdownMenuItem
+                            render={
+                              <Link
+                                href={`/dashboard/edit-donation-request/${request._id}`}
+                              />
+                            }
+                          >
+                            <Pencil className="size-4" />
+                            Edit
+                          </DropdownMenuItem>
+
+                          <DropdownMenuSeparator />
+
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onClick={() => setDeleteTarget(request)}
+                          >
+                            <Trash2 className="size-4" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 )

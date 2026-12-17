@@ -32,6 +32,7 @@ export type NavbarProps = {
 }
 
 export type DashboardUser = {
+  id: string
   name: string
   email: string
   image?: string | null
@@ -94,6 +95,13 @@ export type CreateDonationRequestPayload = {
   requestMessage: string
   donationStatus: "pending"
 }
+
+export type DonationRequestFormValues = Omit<
+  CreateDonationRequestPayload,
+  "requesterName" | "requesterEmail" | "donationStatus"
+>
+
+export type UpdateDonationRequestPayload = DonationRequestFormValues
 
 export type ApiActionResult = {
   success: boolean

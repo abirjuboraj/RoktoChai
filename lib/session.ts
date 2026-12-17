@@ -19,6 +19,7 @@ export async function requireDashboardUser(
   }
 
   const sessionUser = session.user as {
+    id: string
     name: string
     email: string
     image?: string | null
@@ -27,6 +28,7 @@ export async function requireDashboardUser(
   }
 
   return {
+    id: sessionUser.id,
     name: sessionUser.name,
     email: sessionUser.email,
     image: sessionUser.image ?? null,

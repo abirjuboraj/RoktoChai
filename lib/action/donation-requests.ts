@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache"
 
 import { protectedMutation } from "@/lib/server"
-import type { ApiActionResult, CreateDonationRequestPayload } from "@/types"
+import type {
+  ApiActionResult,
+  CreateDonationRequestPayload,
+  UpdateDonationRequestPayload,
+} from "@/types"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
@@ -33,6 +37,25 @@ export async function createDonationRequest(
   }
 
   return toActionResult(result, "Could not submit donation request")
+}
+
+export async function updateDonationRequest(
+  id: string,
+  payload: UpdateDonationRequestPayload
+): Promise<ApiActionResult> {
+  const result = await protectedMutation(
+    `${API_URL}/api/v1/donation-requests/${encodeURIComponent(id)}`,
+    "PATCH",
+    payload
+  )
+
+  if (result.success === true) {
+    revalidatePath("/dashboard")
+    revalidatePath("/dashboard/my-donation-requests")
+    revalidatePath(`/dashboard/edit-donation-request/${id}`)
+  }
+
+  return toActionResult(result, "Could not update donation request")
 }
 
 export async function updateDonationRequestStatus(

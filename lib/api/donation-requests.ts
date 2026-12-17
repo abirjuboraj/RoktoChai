@@ -3,7 +3,7 @@ import type { DonationRequest, DonationStatus } from "@/types"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
-
+// Server-only reader: fetches the signed-in donor's own donation requests.
 export async function getMyDonationRequests(
   status?: DonationStatus
 ): Promise<DonationRequest[]> {
@@ -13,4 +13,29 @@ export async function getMyDonationRequests(
   )) as { data?: DonationRequest[] }
 
   return Array.isArray(result.data) ? result.data : []
+}
+
+// Server-only reader: fetches a single donation request by ID.
+export async function getDonationRequestById(
+  id: string
+): Promise<DonationRequest | null> {
+  try {
+    const result = (await authFetch(
+      `${API_URL}/api/v1/donation-requests/${encodeURIComponent(id)}`
+    )) as { data?: DonationRequest }
+
+    return result.data ?? null
+  } catch (error) {
+    // Re-throw Next.js redirect errors so 401/403 redirects still work.
+    if (
+      error &&
+      typeof error === "object" &&
+      "digest" in error &&
+      typeof (error as { digest?: unknown }).digest === "string" &&
+      (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
+    ) {
+      throw error
+    }
+    return null
+  }
 }

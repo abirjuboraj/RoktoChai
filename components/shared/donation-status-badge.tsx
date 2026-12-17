@@ -20,8 +20,8 @@ const STATUS_STYLES: Record<
     className:
       "border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
   },
-  canceled: {
-    label: "Canceled",
+  cancelled: {
+    label: "Cancelled",
     className:
       "border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300",
   },
