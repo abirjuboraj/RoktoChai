@@ -31,6 +31,29 @@ export type NavbarProps = {
   onLogout?: () => void
 }
 
+export type DashboardUser = {
+  name: string
+  email: string
+  image?: string | null
+  role: UserRole
+  status: UserStatus
+}
+
+export type DashboardNavIcon =
+  | "home"
+  | "profile"
+  | "my-requests"
+  | "create-request"
+  | "all-users"
+  | "all-requests"
+
+export type DashboardNavItem = {
+  label: string
+  href: string
+  icon: DashboardNavIcon
+  roles: UserRole[]
+}
+
 export type SectionContainerProps = {
   id?: string
   children: React.ReactNode

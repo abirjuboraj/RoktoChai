@@ -1,4 +1,4 @@
-import type { NavLink, NavUser } from "@/types"
+import type { DashboardNavItem, NavLink, NavUser, UserRole } from "@/types"
 
 // Central place for navigation-related values. When the real pages are added,
 // only the hrefs here need to change — the navbar reads from these constants.
@@ -13,11 +13,48 @@ export const NAV_LINKS_AFTER_LOGIN: NavLink[] = [
   { label: "Funding", href: "/funding" },
 ]
 
-// Temporary sample user so the signed-in navbar can be previewed before auth
-// is installed. Replace this with the real Better Auth session user later.
-export const DEMO_USER: NavUser = {
-  name: "Tanjina Rahman",
-  email: "tanjina@example.com",
-  image: null,
-  role: "donor",
+// Dashboard sidebar links filtered by the signed-in user's role.
+export const DASHBOARD_NAV_ITEMS: DashboardNavItem[] = [
+  {
+    label: "Dashboard Home",
+    href: "/dashboard",
+    icon: "home",
+    roles: ["donor", "admin", "volunteer"],
+  },
+  {
+    label: "My Donation Requests",
+    href: "/dashboard/my-donation-requests",
+    icon: "my-requests",
+    roles: ["donor"],
+  },
+  {
+    label: "Create Donation Request",
+    href: "/dashboard/create-donation-request",
+    icon: "create-request",
+    roles: ["donor"],
+  },
+  {
+    label: "All Users",
+    href: "/dashboard/all-users",
+    icon: "all-users",
+    roles: ["admin"],
+  },
+  {
+    label: "All Blood Requests",
+    href: "/dashboard/all-blood-donation-request",
+    icon: "all-requests",
+    roles: ["admin", "volunteer"],
+  },
+  {
+    label: "My Profile",
+    href: "/dashboard/profile",
+    icon: "profile",
+    roles: ["donor", "admin", "volunteer"],
+  },
+]
+
+export function getDashboardNavLinks(role: UserRole): DashboardNavItem[] {
+  return DASHBOARD_NAV_ITEMS.filter((item) => item.roles.includes(role))
 }
+
+

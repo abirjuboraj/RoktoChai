@@ -39,10 +39,9 @@ softer cards and inputs than the starter default.
 
 - shadcn/ui (`base-nova` style) is the component library. Components live in
   `components/ui/` and are not hand-edited.
-- Shared presentational pieces live in `components/shared/`.
-- Feature components live in their own folders, for example `components/navbar.tsx`.
+- Shared presentational pieces live in `components/shared/` (`Logo`, `ThemeToggle`, `SectionContainer`, `SectionHeading`, `BloodGroupBadge`).
+- Feature components live in their own folders, for example `components/navbar.tsx`, `components/home/`, and `components/dashboard/` (see `docs/design/dashboard.md`).
 - Shared types are kept in the single barrel `types/index.ts`.
-- Navigation constants live in `lib/navigation.ts`; future API clients go in
-  `lib/api/*`, one file per concern (the fixmate pattern).
+- Shared domain constants live in `lib/constants.ts` (e.g. `BLOOD_GROUPS`), shared button recipes in `lib/styles.ts`, and navigation constants in `lib/navigation.ts`; future API clients go in `lib/api/*`, one file per concern (the fixmate pattern).
 - Motion currently uses Tailwind/CSS transition utilities and `tw-animate-css`.
   `framer-motion` is not installed yet; add it only when a section benefits from it.

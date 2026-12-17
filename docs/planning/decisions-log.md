@@ -23,3 +23,7 @@ Only decisions that have been discussed and approved are recorded here.
 | 17 | Auth stack | Better Auth + MongoDB adapter + JWT plugin | Same structure as fixmate; default role changed to `donor`, and the extra user fields match the PDF. |
 | 18 | Auth routes | `/login`, `/register` | Pages use RoktoChai's own design, not fixmate's UI. |
 | 19 | Registration fields | All PDF fields | ImgBB avatar upload via `lib/uploadImage.ts`; district/upazila selects from `bangladesh-geocode`; `status` defaults to `active`; documented in `docs/authentication/better-auth.md`. |
+| 20 | Shared UI & constants | Centralized constants and styles | `BLOOD_GROUPS` in `lib/constants.ts`; pill button recipes in `lib/styles.ts`; reusable `SectionContainer`, `SectionHeading`, and `BloodGroupBadge` in `components/shared/`. |
+| 21 | Dashboard layout | Floating sidebar rail + framed workspace | No top navbar; user profile spotlight card near top of sidebar, role-filtered icon-badged links, and bottom `Home` + `Logout` dock (`docs/design/dashboard.md`). |
+| 22 | Dashboard auth guard | Server-side `auth.api.getSession` | `app/dashboard/layout.tsx` checks session on the server with `headers()`, preventing login redirects on private-route reloads. |
+| 23 | Dashboard navigation | Single role-filtered list | `DASHBOARD_NAV_ITEMS` + `getDashboardNavLinks(role)` in `lib/navigation.ts` controls sidebar links for `donor`, `admin`, and `volunteer`. |
