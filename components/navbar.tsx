@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 
 import { Logo } from "@/components/shared/logo"
+import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { signOut, useSession } from "@/lib/auth-client"
 import {
@@ -184,6 +185,7 @@ export function Navbar({ user, onLogout }: NavbarProps) {
               currentUser ? NAV_LINKS_AFTER_LOGIN : NAV_LINKS_BEFORE_LOGIN
             }
           />
+          <ThemeToggle />
           {currentUser ? (
             <UserMenu user={currentUser} onLogout={handleLogout} />
           ) : (
@@ -214,6 +216,9 @@ export function Navbar({ user, onLogout }: NavbarProps) {
           id="mobile-navigation"
           className="absolute inset-x-0 top-full border-b border-border/70 bg-background/95 px-5 py-4 shadow-xl shadow-foreground/5 backdrop-blur-xl sm:px-8 md:hidden animate-in fade-in slide-in-from-top-2"
         >
+          <div className="mb-2 flex justify-end">
+            <ThemeToggle />
+          </div>
           <NavItems
             links={
               currentUser ? NAV_LINKS_AFTER_LOGIN : NAV_LINKS_BEFORE_LOGIN

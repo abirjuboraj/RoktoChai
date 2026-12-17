@@ -2,43 +2,33 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter"
 import { betterAuth } from "better-auth"
 import { jwt } from "better-auth/plugins"
 
-import { getClient, getDb, isTransientDbError } from "@/lib/db"
+import { ensureConnected, getDb, isTransientDbError } from "@/lib/db"
 
-type BetterAuthDatabase = NonNullable<
-  Parameters<typeof betterAuth>[0]["database"]
->
+// Same structure as fixmate: connect once at startup, then hand Better Auth a
+// real MongoDB adapter. The resilient Proxy retries transient read failures.
+const baseAdapter = mongodbAdapter(await getDb(), {
+  client: await ensureConnected(),
+})
 
 const READ_METHODS = new Set(["findOne", "findMany", "count"])
 
-async function createAdapter() {
-  const [db, client] = await Promise.all([getDb(), Promise.resolve(getClient())])
-  return mongodbAdapter(db, { client })
-}
-
-// Better Auth needs an adapter object at startup. This proxy delays the actual
-// MongoDB connection until the first request, so the app can still build when
-// environment values have not been filled in yet.
-// `schemaName` is a PostgreSQL-only option. Better Auth probes for it, so the
-// proxy must not pretend it exists — every other string key is an adapter method.
-const lazyAdapter = new Proxy({} as Record<string, unknown>, {
-  has: (_target, prop) => prop !== "schemaName",
-  get(_target, prop) {
-    if (typeof prop !== "string" || prop === "schemaName") return undefined
+const resilientAdapter = new Proxy(baseAdapter, {
+  get(target, prop) {
+    const value = Reflect.get(target, prop)
+    if (typeof value !== "function") return value
 
     return async (...args: unknown[]) => {
-      const run = async () => {
-        const adapter = await createAdapter()
-        const method = (adapter as unknown as Record<string, unknown>)[prop]
-        if (typeof method !== "function") {
-          throw new Error(`Unsupported database adapter method: ${prop}`)
-        }
-        return (method as (...a: unknown[]) => unknown).apply(adapter, args)
-      }
+      const run = async () =>
+        (value as (...a: unknown[]) => unknown).apply(target, args)
 
       try {
         return await run()
       } catch (error) {
-        if (READ_METHODS.has(prop) && isTransientDbError(error)) {
+        if (
+          typeof prop === "string" &&
+          READ_METHODS.has(prop) &&
+          isTransientDbError(error)
+        ) {
           console.warn(`[MongoDB] Retrying ${prop} after transient error`)
           return run()
         }
@@ -70,6 +60,12 @@ export const auth = betterAuth({
         required: false,
         input: true,
       },
+      status: {
+        type: "string",
+        defaultValue: "active",
+        required: false,
+        input: false,
+      },
       bloodGroup: {
         type: "string",
         required: false,
@@ -87,13 +83,13 @@ export const auth = betterAuth({
       },
     },
   },
-  database: lazyAdapter as unknown as BetterAuthDatabase,
+  database: resilientAdapter,
   databaseHooks: {
     user: {
       create: {
         async before(user) {
-          // Only the database/admin flow may assign privileged roles.
-          return { data: { ...user, role: "donor" } }
+          // Public sign-up can never choose a privileged role or a status.
+          return { data: { ...user, role: "donor", status: "active" } }
         },
       },
     },

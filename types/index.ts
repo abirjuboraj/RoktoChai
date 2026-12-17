@@ -3,6 +3,13 @@
 
 export type UserRole = "admin" | "donor" | "volunteer"
 
+export type UserStatus = "active" | "blocked"
+
+export type DistrictOption = {
+  id: string
+  name: string
+}
+
 export type NavLink = {
   label: string
   href: string

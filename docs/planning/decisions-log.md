@@ -22,4 +22,4 @@ Only decisions that have been discussed and approved are recorded here.
 | 16 | Navbar motion | CSS / `tw-animate-css` only | No framer-motion added yet; can be introduced later for sections that benefit from it. |
 | 17 | Auth stack | Better Auth + MongoDB adapter + JWT plugin | Same structure as fixmate; default role changed to `donor`, and the extra user fields match the PDF. |
 | 18 | Auth routes | `/login`, `/register` | Pages use RoktoChai's own design, not fixmate's UI. |
-| 19 | Registration fields | name/email/password + blood group/district/upazila | Avatar upload and geocode-backed selects deferred; documented in `docs/authentication/better-auth.md`. |
+| 19 | Registration fields | All PDF fields | ImgBB avatar upload via `lib/uploadImage.ts`; district/upazila selects from `bangladesh-geocode`; `status` defaults to `active`; documented in `docs/authentication/better-auth.md`. |

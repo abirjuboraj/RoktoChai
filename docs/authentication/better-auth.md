@@ -26,9 +26,11 @@ explicitly says those are not required for the assessment.
 - `DB_NAME` — database name (default example: `roktochai`)
 - `NEXT_PUBLIC_API_URL` — Express backend base URL (used by the API layer later)
 
-Until `BETTER_AUTH_SECRET` is filled, `next build` prints a warning that the default
-secret is being used. The build still succeeds. Auth endpoints will not work until
-`MONGODB_URI` and `DB_NAME` are filled.
+Auth endpoints require `BETTER_AUTH_SECRET`, `MONGODB_URI`, and `DB_NAME` to be set.
+`lib/auth.ts` connects to MongoDB at startup and hands Better Auth a real
+`mongodbAdapter`; a small resilient Proxy only retries transient read failures.
+A lazy Proxy adapter was tried first but made Better Auth treat the database as a
+Kysely adapter (`db.selectFrom is not a function`), so it was removed.
 
 ## User fields
 
@@ -36,7 +38,11 @@ Core fields: `name`, `email`, `image` (avatar).
 Additional fields defined in `lib/auth.ts`:
 
 - `role` — defaults to `donor` for every new account
+- `status` — defaults to `active`; not editable from the registration form
+  (admin blocking changes it later)
 - `bloodGroup`, `district`, `upazila` — collected at registration
+- `image` (avatar) — uploaded to ImgBB before sign-up and passed as Better Auth's
+  built-in `image` field
 
 `databaseHooks.user.create.before` forces `role: "donor"`, so a public sign-up cannot
 create an admin or volunteer account. Privileged roles are changed later through the
@@ -48,9 +54,25 @@ The `jwt()` plugin exposes JWKS at `/api/auth/jwks`. `RoktoChai-server` verifies
 against that endpoint with `jose`, so no shared secret is needed between repos. A role
 change only takes effect after the user gets a fresh token.
 
+## Registration details
+
+- `app/(auth)/register/page.tsx` contains every field the PDF lists: email, name,
+  avatar, blood group, district, upazila, password, confirm_password.
+- `lib/uploadImage.ts` is a server action that uploads to ImgBB using
+  `IMGBB_API_KEY` and returns only the public URL to the client — the same
+  single-place API pattern used in fixmate.
+- `data/bangladesh-locations.ts` is generated from the PDF's
+  `bangladesh-geocode` resource (64 districts and their upazilas).
+  `lib/api/locations.ts` exposes `getDistricts()` and `getUpazilasByDistrict()`;
+  the upazila select is disabled until a district is chosen.
+- Selecting a file shows only a local preview. The ImgBB upload runs when the
+  user clicks **Create account**, then the returned URL is passed to
+  `signUp.email`.
+- The avatar field is optional so a missing API key does not block registration.
+  ImgBB itself rejects very small/transparent test PNGs with error 103 — use a
+  normal photo.
+
 ## Deferred work
 
-- ImgBB avatar upload on the registration form (currently no avatar field in the UI).
-- Real district/upazila selects from `bangladesh-geocode` (currently text inputs).
 - Protected route layouts and `requireRole` guards for `/dashboard/*`.
 - Email verification, forgot/reset password, and social login (excluded by the PDF).

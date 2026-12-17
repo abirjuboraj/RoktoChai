@@ -1,9 +1,10 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
-import { ArrowRight, MapPin, User } from "lucide-react"
+import { useEffect, useState } from "react"
+import { ArrowRight, ImagePlus, Loader2, MapPin, User } from "lucide-react"
 import { toast } from "sonner"
 
 import { Logo } from "@/components/shared/logo"
@@ -17,7 +18,9 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { getDistricts, getUpazilasByDistrict } from "@/lib/api/locations"
 import { signUp } from "@/lib/auth-client"
+import { uploadImage } from "@/lib/uploadImage"
 
 const BLOOD_GROUPS = [
   "A+",
@@ -30,16 +33,42 @@ const BLOOD_GROUPS = [
   "O-",
 ] as const
 
+const selectClass =
+  "flex h-9 w-full items-center justify-between rounded-lg border border-input bg-transparent px-3 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+
 export default function RegisterPage() {
   const router = useRouter()
+  const districts = getDistricts()
+
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [avatarPreview, setAvatarPreview] = useState("")
+  const [avatarName, setAvatarName] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [bloodGroup, setBloodGroup] = useState<string>("A+")
   const [district, setDistrict] = useState("")
   const [upazila, setUpazila] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+
+  const upazilas = district ? getUpazilasByDistrict(district) : []
+
+  // Only preview locally here. The real ImgBB upload happens on form submit.
+  useEffect(() => {
+    return () => {
+      if (avatarPreview.startsWith("blob:")) URL.revokeObjectURL(avatarPreview)
+    }
+  }, [avatarPreview])
+
+  function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    setAvatarFile(file)
+    setAvatarPreview(URL.createObjectURL(file))
+    setAvatarName(file.name)
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -52,13 +81,25 @@ export default function RegisterPage() {
     setIsLoading(true)
 
     try {
+      let avatarImage: string | undefined
+
+      if (avatarFile) {
+        const result = await uploadImage(avatarFile)
+        if (!result.success || !result.url) {
+          toast.error(result.message || "Image upload failed. Try again please!")
+          return
+        }
+        avatarImage = result.url
+      }
+
       const { error } = await signUp.email({
         name: name.trim(),
         email: email.trim(),
         password,
+        image: avatarImage,
         bloodGroup,
-        district: district.trim(),
-        upazila: upazila.trim(),
+        district,
+        upazila,
         callbackURL: "/dashboard",
       })
 
@@ -97,6 +138,19 @@ export default function RegisterPage() {
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </div>
+
+          <div className="space-y-1.5">
             <Label htmlFor="name">Full name</Label>
             <div className="relative">
               <User className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -113,16 +167,99 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
+            <Label htmlFor="avatar">Profile Image</Label>
+            <div className="flex items-center gap-3">
+              <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-linear-to-br from-rose-500 to-amber-400 text-xs font-bold text-white">
+                {avatarPreview ? (
+                  <Image
+                    src={avatarPreview}
+                    alt="Avatar preview"
+                    width={48}
+                    height={48}
+                    unoptimized
+                    className="size-full object-cover"
+                  />
+                ) : (
+                  <ImagePlus className="size-5" />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <Input
+                  id="avatar"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                  className="cursor-pointer"
+                />
+                <p className="mt-1 truncate text-xs text-muted-foreground">
+                  {avatarName || "Image will be uploaded when you create the account"}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="blood-group">Blood group</Label>
+            <select
+              id="blood-group"
+              value={bloodGroup}
+              onChange={(event) => setBloodGroup(event.target.value)}
+              className={selectClass}
               required
-            />
+            >
+              {BLOOD_GROUPS.map((group) => (
+                <option key={group} value={group}>
+                  {group}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="district">District</Label>
+              <div className="relative">
+                <MapPin className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <select
+                  id="district"
+                  value={district}
+                  onChange={(event) => {
+                    setDistrict(event.target.value)
+                    setUpazila("")
+                  }}
+                  className={`${selectClass} pl-9`}
+                  required
+                >
+                  <option value="">Select district</option>
+                  {districts.map((item) => (
+                    <option key={item.id} value={item.name}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="upazila">Upazila</Label>
+              <select
+                id="upazila"
+                value={upazila}
+                onChange={(event) => setUpazila(event.target.value)}
+                className={selectClass}
+                disabled={!district}
+                required
+              >
+                <option value="">
+                  {district ? "Select upazila" : "Select a district first"}
+                </option>
+                {upazilas.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -150,54 +287,22 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="blood-group">Blood group</Label>
-            <select
-              id="blood-group"
-              value={bloodGroup}
-              onChange={(event) => setBloodGroup(event.target.value)}
-              className="flex h-9 w-full items-center justify-between rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              {BLOOD_GROUPS.map((group) => (
-                <option key={group} value={group}>
-                  {group}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="district">District</Label>
-              <div className="relative">
-                <MapPin className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  id="district"
-                  placeholder="e.g. Dhaka"
-                  className="pl-9"
-                  value={district}
-                  onChange={(event) => setDistrict(event.target.value)}
-                />
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="upazila">Upazila</Label>
-              <Input
-                id="upazila"
-                placeholder="e.g. Dhanmondi"
-                value={upazila}
-                onChange={(event) => setUpazila(event.target.value)}
-              />
-            </div>
-          </div>
-
           <Button
             type="submit"
             className="w-full rounded-full bg-linear-to-br from-rose-600 to-red-500 text-white shadow-lg shadow-rose-500/20 hover:from-rose-500 hover:to-red-400"
             disabled={isLoading}
           >
-            {isLoading ? "Creating account..." : "Create account"}
-            <ArrowRight className="size-4" />
+            {isLoading ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                Creating account...
+              </>
+            ) : (
+              <>
+                Create account
+                <ArrowRight className="size-4" />
+              </>
+            )}
           </Button>
         </form>
 

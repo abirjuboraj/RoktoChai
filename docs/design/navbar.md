@@ -27,6 +27,9 @@ Signed in:
   Its dropdown uses a native `<details>` element: accessible by keyboard, no extra
   dependency and no click-outside JavaScript needed.
 - The active route gets a subtle underline and a soft background.
+- A theme toggle button (`components/shared/theme-toggle.tsx`) sits in the navbar
+  on all breakpoints and on the auth pages. The old `d` keyboard shortcut was
+  removed because it crashed on paste/IME events with an undefined `event.key`.
 - Motion is limited to CSS transitions and `tw-animate-css` entry animations, so the
   code stays simple for learning.
 
