@@ -67,7 +67,9 @@ attempts with a shared promise, throws on failure so startup fails fast, and exp
 - `src/app.ts` awaits the same (idempotent) connection per request so Vercel
   serverless invocations are connected, and returns JSON errors from its final
   error handler.
-- All routes are mounted under `/api/v1` via `src/routes/index.ts`. Currently:
+- `GET /` returns a root welcome response with a pointer to `/api/v1`. It does not
+  require a database connection.
+- All feature routes are mounted under `/api/v1` via `src/routes/index.ts`. Currently:
   - `GET /api/v1` → base "API v1 is running" response
   - `GET /api/v1/health` → `{ success, message, timestamp }`
 

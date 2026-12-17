@@ -5,29 +5,18 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
-import {
-  ChevronDown,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  X,
-} from "lucide-react"
+import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from "lucide-react"
 
 import { Logo } from "@/components/shared/logo"
 import { ThemeToggle } from "@/components/shared/theme-toggle"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { signOut, useSession } from "@/lib/auth-client"
-import {
-  NAV_LINKS_AFTER_LOGIN,
-  NAV_LINKS_BEFORE_LOGIN,
-} from "@/lib/navigation"
+import { NAV_LINKS_AFTER_LOGIN, NAV_LINKS_BEFORE_LOGIN } from "@/lib/navigation"
+import { getPrimaryPillButtonClass } from "@/lib/styles"
 import type { NavLink, NavbarProps, NavUser, UserRole } from "@/types"
 import { cn } from "@/lib/utils"
 
-const loginButtonClass = cn(
-  buttonVariants({ size: "sm" }),
-  "rounded-full bg-linear-to-br from-rose-600 to-red-500 px-4 text-white shadow-lg shadow-rose-500/20 transition-all hover:from-rose-500 hover:to-red-400 hover:shadow-rose-500/30",
-)
+const loginButtonClass = getPrimaryPillButtonClass("sm", "px-4")
 
 function getInitials(name: string) {
   return name
@@ -60,7 +49,7 @@ function NavItems({
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "relative block rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
-                isActive && "bg-secondary/70 text-foreground",
+                isActive && "bg-secondary/70 text-foreground"
               )}
             >
               {link.label}
@@ -77,10 +66,16 @@ function NavItems({
 
 // The avatar dropdown uses a native <details> element. It opens on click,
 // works with the keyboard, and needs no extra library or click-outside code.
-function UserMenu({ user, onLogout }: { user: NavUser; onLogout?: () => void }) {
+function UserMenu({
+  user,
+  onLogout,
+}: {
+  user: NavUser
+  onLogout?: () => void
+}) {
   return (
     <details className="group relative">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full p-1 pr-2 outline-none transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full p-1 pr-2 transition-colors outline-none hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
         <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-linear-to-br from-rose-500 to-amber-400 text-xs font-bold text-white ring-2 ring-background">
           {user.image ? (
             <Image
@@ -102,7 +97,7 @@ function UserMenu({ user, onLogout }: { user: NavUser; onLogout?: () => void }) 
         <span className="sr-only">Open account menu</span>
       </summary>
 
-      <div className="absolute right-0 top-[calc(100%+0.75rem)] z-50 w-60 origin-top-right rounded-2xl border border-border/70 bg-popover p-2 text-popover-foreground shadow-xl shadow-foreground/5 animate-in fade-in slide-in-from-top-2">
+      <div className="absolute top-[calc(100%+0.75rem)] right-0 z-50 w-60 origin-top-right animate-in rounded-2xl border border-border/70 bg-popover p-2 text-popover-foreground shadow-xl shadow-foreground/5 fade-in slide-in-from-top-2">
         <div className="border-b border-border/60 px-3 py-2.5">
           <p className="truncate text-sm font-semibold">{user.name}</p>
           <p className="truncate text-xs text-muted-foreground">{user.email}</p>
@@ -145,7 +140,8 @@ export function Navbar({ user, onLogout }: NavbarProps) {
             name: sessionUser.name,
             email: sessionUser.email,
             image: sessionUser.image ?? null,
-            role: ((sessionUser as { role?: UserRole }).role ?? "donor") as UserRole,
+            role: ((sessionUser as { role?: UserRole }).role ??
+              "donor") as UserRole,
           }
         : null
 
@@ -181,9 +177,7 @@ export function Navbar({ user, onLogout }: NavbarProps) {
         {/* Tablet and desktop links */}
         <div className="hidden md:flex md:items-center md:gap-2">
           <NavItems
-            links={
-              currentUser ? NAV_LINKS_AFTER_LOGIN : NAV_LINKS_BEFORE_LOGIN
-            }
+            links={currentUser ? NAV_LINKS_AFTER_LOGIN : NAV_LINKS_BEFORE_LOGIN}
           />
           <ThemeToggle />
           {currentUser ? (
@@ -214,15 +208,13 @@ export function Navbar({ user, onLogout }: NavbarProps) {
       {mobileOpen ? (
         <div
           id="mobile-navigation"
-          className="absolute inset-x-0 top-full border-b border-border/70 bg-background/95 px-5 py-4 shadow-xl shadow-foreground/5 backdrop-blur-xl sm:px-8 md:hidden animate-in fade-in slide-in-from-top-2"
+          className="absolute inset-x-0 top-full animate-in border-b border-border/70 bg-background/95 px-5 py-4 shadow-xl shadow-foreground/5 backdrop-blur-xl fade-in slide-in-from-top-2 sm:px-8 md:hidden"
         >
           <div className="mb-2 flex justify-end">
             <ThemeToggle />
           </div>
           <NavItems
-            links={
-              currentUser ? NAV_LINKS_AFTER_LOGIN : NAV_LINKS_BEFORE_LOGIN
-            }
+            links={currentUser ? NAV_LINKS_AFTER_LOGIN : NAV_LINKS_BEFORE_LOGIN}
             onNavigate={() => setMobileOpen(false)}
           />
           <div className="mt-3 border-t border-border/60 pt-3">

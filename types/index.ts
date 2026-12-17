@@ -5,6 +5,8 @@ export type UserRole = "admin" | "donor" | "volunteer"
 
 export type UserStatus = "active" | "blocked"
 
+export type BloodGroup = "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-"
+
 export type DistrictOption = {
   id: string
   name: string
@@ -27,4 +29,31 @@ export type NavUser = {
 export type NavbarProps = {
   user?: NavUser | null
   onLogout?: () => void
+}
+
+export type SectionContainerProps = {
+  id?: string
+  children: React.ReactNode
+  className?: string
+  innerClassName?: string
+}
+
+export type SectionHeadingProps = {
+  eyebrow?: string
+  title: string
+  highlight?: string
+  description?: string
+  align?: "left" | "center"
+  as?: "h1" | "h2"
+  className?: string
+}
+
+export type HeroHighlight = {
+  value: string
+  label: string
+}
+
+export type BloodGroupCompatibility = {
+  group: BloodGroup
+  label: string
 }

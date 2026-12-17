@@ -20,18 +20,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { getDistricts, getUpazilasByDistrict } from "@/lib/api/locations"
 import { signUp } from "@/lib/auth-client"
+import { BLOOD_GROUPS } from "@/lib/constants"
 import { uploadImage } from "@/lib/uploadImage"
-
-const BLOOD_GROUPS = [
-  "A+",
-  "A-",
-  "B+",
-  "B-",
-  "AB+",
-  "AB-",
-  "O+",
-  "O-",
-] as const
 
 const selectClass =
   "flex h-9 w-full items-center justify-between rounded-lg border border-input bg-transparent px-3 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
@@ -86,7 +76,9 @@ export default function RegisterPage() {
       if (avatarFile) {
         const result = await uploadImage(avatarFile)
         if (!result.success || !result.url) {
-          toast.error(result.message || "Image upload failed. Try again please!")
+          toast.error(
+            result.message || "Image upload failed. Try again please!"
+          )
           return
         }
         avatarImage = result.url
@@ -153,7 +145,7 @@ export default function RegisterPage() {
           <div className="space-y-1.5">
             <Label htmlFor="name">Full name</Label>
             <div className="relative">
-              <User className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <User className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="name"
                 placeholder="Your name"
@@ -192,7 +184,8 @@ export default function RegisterPage() {
                   className="cursor-pointer"
                 />
                 <p className="mt-1 truncate text-xs text-muted-foreground">
-                  {avatarName || "Image will be uploaded when you create the account"}
+                  {avatarName ||
+                    "Image will be uploaded when you create the account"}
                 </p>
               </div>
             </div>
@@ -219,7 +212,7 @@ export default function RegisterPage() {
             <div className="space-y-1.5">
               <Label htmlFor="district">District</Label>
               <div className="relative">
-                <MapPin className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <MapPin className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                 <select
                   id="district"
                   value={district}
