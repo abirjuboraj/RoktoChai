@@ -54,7 +54,31 @@ export type DashboardNavItem = {
   roles: UserRole[]
 }
 
-export type DonationStatus = "pending" | "inprogress" | "done" | "canceled"
+export type DonationStatus = "pending" | "inprogress" | "done" | "cancelled"
+
+export type DonationStatusFilter = "all" | DonationStatus
+
+export type DonationRequest = {
+  _id: string
+  requesterId: string
+  requesterName: string
+  requesterEmail: string
+  recipientName: string
+  recipientDistrict: string
+  recipientUpazila: string
+  hospitalName: string
+  fullAddressLine: string
+  bloodGroup: BloodGroup
+  donationDate: string
+  donationTime: string
+  requestMessage: string
+  donationStatus: DonationStatus
+  donorId: string | null
+  donorName: string | null
+  donorEmail: string | null
+  createdAt: string
+  updatedAt: string
+}
 
 export type CreateDonationRequestPayload = {
   requesterName: string
