@@ -48,24 +48,24 @@
 }
 
 :root {
-    /* RoktoChai light palette: warm ivory, deep crimson, a soft amber accent. */
-    --background: oklch(0.985 0.006 30);
-    --foreground: oklch(0.23 0.035 25);
-    --card: oklch(1 0.004 30);
-    --card-foreground: oklch(0.23 0.035 25);
-    --popover: oklch(1 0.004 30);
-    --popover-foreground: oklch(0.23 0.035 25);
+    /* RoktoChai light palette: clean neutral surfaces, strong crimson brand accent. */
+    --background: oklch(0.99 0.002 30);
+    --foreground: oklch(0.2 0.02 25);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.2 0.02 25);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.2 0.02 25);
     --primary: oklch(0.55 0.19 22);
     --primary-foreground: oklch(0.99 0.005 30);
-    --secondary: oklch(0.95 0.018 30);
-    --secondary-foreground: oklch(0.3 0.08 22);
-    --muted: oklch(0.965 0.01 30);
-    --muted-foreground: oklch(0.52 0.03 25);
-    --accent: oklch(0.94 0.03 60);
-    --accent-foreground: oklch(0.3 0.08 22);
+    --secondary: oklch(0.965 0.006 30);
+    --secondary-foreground: oklch(0.28 0.06 22);
+    --muted: oklch(0.97 0.004 30);
+    --muted-foreground: oklch(0.5 0.02 25);
+    --accent: oklch(0.955 0.012 30);
+    --accent-foreground: oklch(0.28 0.06 22);
     --destructive: oklch(0.58 0.22 27);
-    --border: oklch(0.9 0.015 30);
-    --input: oklch(0.9 0.015 30);
+    --border: oklch(0.91 0.006 30);
+    --input: oklch(0.91 0.006 30);
     --ring: oklch(0.58 0.19 22);
     --chart-1: oklch(0.58 0.22 22);
     --chart-2: oklch(0.72 0.15 55);
@@ -73,13 +73,13 @@
     --chart-4: oklch(0.68 0.12 75);
     --chart-5: oklch(0.48 0.15 25);
     --radius: 0.85rem;
-    --sidebar: oklch(0.985 0.006 30);
-    --sidebar-foreground: oklch(0.23 0.035 25);
+    --sidebar: oklch(0.99 0.002 30);
+    --sidebar-foreground: oklch(0.2 0.02 25);
     --sidebar-primary: oklch(0.55 0.19 22);
     --sidebar-primary-foreground: oklch(0.99 0.005 30);
-    --sidebar-accent: oklch(0.95 0.018 30);
-    --sidebar-accent-foreground: oklch(0.3 0.08 22);
-    --sidebar-border: oklch(0.9 0.015 30);
+    --sidebar-accent: oklch(0.96 0.008 30);
+    --sidebar-accent-foreground: oklch(0.28 0.06 22);
+    --sidebar-border: oklch(0.91 0.006 30);
     --sidebar-ring: oklch(0.58 0.19 22);
 }
 

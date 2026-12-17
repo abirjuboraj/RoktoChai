@@ -3,6 +3,20 @@ import type { DonationRequest, DonationStatus } from "@/types"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
+// Public reader: fetches all pending donation requests (no auth required).
+export async function getPublicDonationRequests(): Promise<DonationRequest[]> {
+  try {
+    const res = await fetch(`${API_URL}/api/v1/donation-requests/public`, {
+      cache: "no-store",
+    })
+    if (!res.ok) return []
+    const result = (await res.json()) as { data?: DonationRequest[] }
+    return Array.isArray(result.data) ? result.data : []
+  } catch {
+    return []
+  }
+}
+
 // Server-only reader: fetches the signed-in donor's own donation requests.
 export async function getMyDonationRequests(
   status?: DonationStatus

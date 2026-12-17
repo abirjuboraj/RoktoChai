@@ -62,8 +62,8 @@ function LoginForm() {
       router.push(callbackURL)
       router.refresh()
     } catch (error) {
-      console.error("Sign in failed:", error)
-      toast.error("Sign in failed. Please try again.")
+      console.error("Login failed:", error)
+      toast.error("Login failed. Please try again.")
     } finally {
       setIsLoading(false)
     }
@@ -80,7 +80,7 @@ function LoginForm() {
             Welcome back
           </CardTitle>
           <CardDescription>
-            Sign in to continue your blood donation journey.
+            Login to continue your blood donation journey.
           </CardDescription>
         </div>
       </CardHeader>
@@ -138,7 +138,7 @@ function LoginForm() {
             className="w-full rounded-full bg-linear-to-br from-rose-600 to-red-500 text-white shadow-lg shadow-rose-500/20 hover:from-rose-500 hover:to-red-400"
             disabled={isLoading}
           >
-            {isLoading ? "Signing in..." : "Sign in"}
+            {isLoading ? "Logging in..." : "Login"}
             <ArrowRight className="size-4" />
           </Button>
         </form>

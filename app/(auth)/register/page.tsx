@@ -281,7 +281,7 @@ export default function RegisterPage() {
 
           <Button
             type="submit"
-            className="w-full rounded-full bg-linear-to-br from-rose-600 to-red-500 text-white shadow-lg shadow-rose-500/20 hover:from-rose-500 hover:to-red-400"
+            className="w-full rounded-full bg-linear-to-br from-rose-600 to-red-500 text-white shadow-lg shadow-rose-500/20 hover:from-rose-500 hover:to-red-400 cursor-pointer"
             disabled={isLoading}
           >
             {isLoading ? (
@@ -304,7 +304,7 @@ export default function RegisterPage() {
             href="/login"
             className="font-semibold text-primary hover:underline"
           >
-            Sign in
+            Login
           </Link>
         </p>
       </CardContent>
