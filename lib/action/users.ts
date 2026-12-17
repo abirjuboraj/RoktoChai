@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { protectedMutation } from "@/lib/server"
-import type { ApiActionResult, UserStatus } from "@/types"
+import type { ApiActionResult, UserRole, UserStatus } from "@/types"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
@@ -27,5 +27,28 @@ export async function updateUserStatus(
       typeof result.message === "string"
         ? result.message
         : "Could not update user status",
+  }
+}
+
+export async function updateUserRole(
+  id: string,
+  role: UserRole
+): Promise<ApiActionResult> {
+  const result = await protectedMutation(
+    `${API_URL}/api/v1/users/${encodeURIComponent(id)}/role`,
+    "PATCH",
+    { role }
+  )
+
+  if (result.success === true) {
+    revalidatePath("/dashboard/all-users")
+  }
+
+  return {
+    success: result.success === true,
+    message:
+      typeof result.message === "string"
+        ? result.message
+        : "Could not update user role",
   }
 }

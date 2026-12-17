@@ -36,7 +36,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { updateUserStatus } from "@/lib/action/users"
+import { updateUserRole, updateUserStatus } from "@/lib/action/users"
 import { cn } from "@/lib/utils"
 import type { DashboardUser, UserRole, UserStatus } from "@/types"
 
@@ -111,6 +111,23 @@ export function AllUsersClient({
       router.refresh()
     } catch {
       toast.error("Could not update user status")
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  async function handleRoleChange(id: string, nextRole: UserRole) {
+    setBusyId(id)
+    try {
+      const result = await updateUserRole(id, nextRole)
+      if (!result.success) {
+        toast.error(result.message)
+        return
+      }
+      toast.success(result.message)
+      router.refresh()
+    } catch {
+      toast.error("Could not update user role")
     } finally {
       setBusyId(null)
     }
@@ -200,6 +217,7 @@ export function AllUsersClient({
                   const isActive = user.status === "active"
                   const isDonor = user.role === "donor"
                   const isVolunteer = user.role === "volunteer"
+                  const isAdmin = user.role === "admin"
 
                   return (
                     <TableRow key={rowId}>
@@ -290,19 +308,36 @@ export function AllUsersClient({
                                 </DropdownMenuItem>
                               )}
 
-                              {isDonor || isVolunteer ? (
-                                <DropdownMenuSeparator />
+                              <DropdownMenuSeparator />
+
+                              {!isDonor ? (
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    handleRoleChange(rowId, "donor")
+                                  }
+                                >
+                                  <UserCog className="size-4" />
+                                  Make Donor
+                                </DropdownMenuItem>
                               ) : null}
 
-                              {isDonor ? (
-                                <DropdownMenuItem disabled>
+                              {!isVolunteer ? (
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    handleRoleChange(rowId, "volunteer")
+                                  }
+                                >
                                   <UserCog className="size-4" />
                                   Make Volunteer
                                 </DropdownMenuItem>
                               ) : null}
 
-                              {isDonor || isVolunteer ? (
-                                <DropdownMenuItem disabled>
+                              {!isAdmin ? (
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    handleRoleChange(rowId, "admin")
+                                  }
+                                >
                                   <ShieldCheck className="size-4" />
                                   Make Admin
                                 </DropdownMenuItem>
