@@ -1,5 +1,6 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 import {
   MoreVertical,
@@ -8,6 +9,7 @@ import {
   UserCog,
   UserX,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
@@ -34,6 +36,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { updateUserStatus } from "@/lib/action/users"
 import { cn } from "@/lib/utils"
 import type { DashboardUser, UserRole, UserStatus } from "@/types"
 
@@ -92,7 +95,26 @@ export function AllUsersClient({
   currentUserId: string
   currentUserEmail: string
 }) {
+  const router = useRouter()
   const [statusFilter, setStatusFilter] = useState<UserStatusFilter>("all")
+  const [busyId, setBusyId] = useState<string | null>(null)
+
+  async function handleStatusChange(id: string, nextStatus: UserStatus) {
+    setBusyId(id)
+    try {
+      const result = await updateUserStatus(id, nextStatus)
+      if (!result.success) {
+        toast.error(result.message)
+        return
+      }
+      toast.success(result.message)
+      router.refresh()
+    } catch {
+      toast.error("Could not update user status")
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   const filteredUsers =
     statusFilter === "all"
@@ -236,6 +258,7 @@ export function AllUsersClient({
                         ) : (
                           <DropdownMenu>
                             <DropdownMenuTrigger
+                              disabled={busyId === rowId}
                               aria-label={`Actions for ${user.name}`}
                               className={buttonVariants({
                                 variant: "ghost",
@@ -248,12 +271,20 @@ export function AllUsersClient({
 
                             <DropdownMenuContent align="end" className="w-44">
                               {isActive ? (
-                                <DropdownMenuItem disabled>
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    handleStatusChange(rowId, "blocked")
+                                  }
+                                >
                                   <UserX className="size-4" />
                                   Block User
                                 </DropdownMenuItem>
                               ) : (
-                                <DropdownMenuItem disabled>
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    handleStatusChange(rowId, "active")
+                                  }
+                                >
                                   <UserCheck className="size-4" />
                                   Unblock User
                                 </DropdownMenuItem>
