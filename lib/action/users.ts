@@ -68,6 +68,7 @@ export async function updateMyProfile(
   )
 
   if (result.success === true) {
+    revalidatePath("/", "layout")
     revalidatePath("/dashboard/profile")
     revalidatePath("/dashboard")
   }

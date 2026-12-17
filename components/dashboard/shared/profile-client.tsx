@@ -1,10 +1,9 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import {
   Droplet,
-  ImageIcon,
   Loader2,
   Lock,
   Mail,
@@ -31,24 +30,45 @@ import { Label } from "@/components/ui/label"
 import { updateMyProfile } from "@/lib/action/users"
 import { BLOOD_GROUPS } from "@/lib/constants"
 import { getPrimaryPillButtonClass, SELECT_FIELD_CLASS } from "@/lib/styles"
+import { uploadImage } from "@/lib/uploadImage"
 import type { BloodGroup, UserProfile } from "@/types"
 
 export function ProfileClient({ user }: { user: UserProfile }) {
   const router = useRouter()
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
 
   const [name, setName] = useState(user.name)
   const [image, setImage] = useState(user.image ?? "")
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
   const [bloodGroup, setBloodGroup] = useState<BloodGroup | "">(
     user.bloodGroup ?? ""
   )
   const [district, setDistrict] = useState(user.district ?? "")
   const [upazila, setUpazila] = useState(user.upazila ?? "")
 
+  function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] ?? null
+    if (avatarPreview) {
+      URL.revokeObjectURL(avatarPreview)
+    }
+    setAvatarFile(file)
+    setAvatarPreview(file ? URL.createObjectURL(file) : null)
+  }
+
   function handleCancelEdit() {
+    if (avatarPreview) {
+      URL.revokeObjectURL(avatarPreview)
+    }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ""
+    }
     setName(user.name)
     setImage(user.image ?? "")
+    setAvatarFile(null)
+    setAvatarPreview(null)
     setBloodGroup(user.bloodGroup ?? "")
     setDistrict(user.district ?? "")
     setUpazila(user.upazila ?? "")
@@ -67,9 +87,21 @@ export function ProfileClient({ user }: { user: UserProfile }) {
 
     setIsSaving(true)
     try {
+      let nextImageUrl = image.trim()
+
+      if (avatarFile) {
+        const uploaded = await uploadImage(avatarFile)
+        if (!uploaded.success || !uploaded.url) {
+          toast.error(uploaded.message ?? "Could not upload profile image.")
+          return
+        }
+        nextImageUrl = uploaded.url
+        setImage(uploaded.url)
+      }
+
       const result = await updateMyProfile({
         name: name.trim(),
-        image: image.trim(),
+        image: nextImageUrl,
         bloodGroup,
         district,
         upazila,
@@ -81,6 +113,8 @@ export function ProfileClient({ user }: { user: UserProfile }) {
       }
 
       toast.success(result.message)
+      setAvatarFile(null)
+      setAvatarPreview(null)
       setIsEditing(false)
       router.refresh()
     } catch {
@@ -130,17 +164,41 @@ export function ProfileClient({ user }: { user: UserProfile }) {
         <form onSubmit={handleSubmit}>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-5">
             <div className="flex items-center gap-4">
-              {image.trim() ? (
-                <img
-                  src={image.trim()}
-                  alt={name}
-                  className="size-14 rounded-full border border-border/70 object-cover"
+              <div className="relative">
+                {avatarPreview || image.trim() ? (
+                  <img
+                    src={avatarPreview ?? image.trim()}
+                    alt={name}
+                    className="size-14 rounded-full border border-border/70 object-cover"
+                  />
+                ) : (
+                  <div className="flex size-14 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-lg font-bold text-primary">
+                    {initial}
+                  </div>
+                )}
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                  disabled={!isEditing || isSaving}
+                  className="hidden"
+                  aria-label="Upload profile image"
                 />
-              ) : (
-                <div className="flex size-14 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-lg font-bold text-primary">
-                  {initial}
-                </div>
-              )}
+
+                {isEditing ? (
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={() => fileInputRef.current?.click()}
+                    aria-label="Change profile image"
+                    className="absolute -right-1 -bottom-1 flex size-6 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-foreground shadow-xs transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Pencil className="size-3" />
+                  </button>
+                ) : null}
+              </div>
 
               <div>
                 <div className="flex items-center gap-2">
@@ -225,7 +283,7 @@ export function ProfileClient({ user }: { user: UserProfile }) {
                 <Label htmlFor="profile-email">
                   Email Address{" "}
                   <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
-                    <Lock className="size-3" /> Read-only
+                    <Lock className="size-3" />
                   </span>
                 </Label>
                 <div className="relative">
@@ -236,23 +294,6 @@ export function ProfileClient({ user }: { user: UserProfile }) {
                     value={user.email}
                     disabled
                     readOnly
-                    className="pl-9"
-                  />
-                </div>
-              </div>
-
-              {/* Avatar URL */}
-              <div className="space-y-2">
-                <Label htmlFor="profile-image">Avatar URL</Label>
-                <div className="relative">
-                  <ImageIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="profile-image"
-                    type="url"
-                    placeholder="https://..."
-                    value={image}
-                    onChange={(e) => setImage(e.target.value)}
-                    disabled={!isEditing || isSaving}
                     className="pl-9"
                   />
                 </div>
