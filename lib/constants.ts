@@ -19,7 +19,7 @@ export const DONATION_STATUS_FILTERS: readonly {
 }[] = [
   { value: "all", label: "All statuses" },
   { value: "pending", label: "Pending" },
-  { value: "inprogress", label: "In Progress" },
+  { value: "inProgress", label: "In Progress" },
   { value: "done", label: "Done" },
   { value: "cancelled", label: "Cancelled" },
 ] as const

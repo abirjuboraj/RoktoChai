@@ -69,7 +69,7 @@ export type DashboardNavItem = {
   roles: UserRole[]
 }
 
-export type DonationStatus = "pending" | "inprogress" | "done" | "cancelled"
+export type DonationStatus = "pending" | "inProgress" | "done" | "cancelled"
 
 export type DonationStatusFilter = "all" | DonationStatus
 

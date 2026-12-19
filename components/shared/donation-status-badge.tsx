@@ -11,7 +11,7 @@ const STATUS_STYLES: Record<
     className:
       "border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300",
   },
-  inprogress: {
+  inProgress: {
     label: "In Progress",
     className: "border-sky-500/30 bg-sky-500/12 text-sky-700 dark:text-sky-300",
   },

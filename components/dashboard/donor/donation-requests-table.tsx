@@ -142,7 +142,7 @@ export function DonationRequestsTable({
             <TableBody>
               {requests.map((request) => {
                 const isBusy = busyId === request._id
-                const isInProgress = request.donationStatus === "inprogress"
+                const isInProgress = request.donationStatus === "inProgress"
 
                 return (
                   <TableRow key={request._id}>
@@ -169,7 +169,7 @@ export function DonationRequestsTable({
                       <div className="flex flex-wrap items-center gap-2">
                         <DonationStatusBadge status={request.donationStatus} />
 
-                        {/* Done and Cancel buttons appear ONLY while status is inprogress */}
+                        {/* Done and Cancel buttons appear ONLY while status is inProgress */}
                         {isInProgress ? (
                           <div className="flex items-center gap-1.5">
                             <Button
@@ -208,7 +208,7 @@ export function DonationRequestsTable({
                       </div>
                     </TableCell>
 
-                    {/* Donor info is shown while status is inprogress */}
+                    {/* Donor info is shown while status is inProgress */}
                     <TableCell>
                       {isInProgress &&
                         (request.donorName || request.donorEmail) ? (

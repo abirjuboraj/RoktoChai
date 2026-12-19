@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 import {
   ArrowLeft,
@@ -8,10 +9,9 @@ import {
   Calendar,
   Clock,
   HeartHandshake,
-  Mail,
+  Loader2,
   MapPin,
   MessageSquareText,
-  User,
   type LucideIcon,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -30,6 +30,9 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { donateToRequest } from "@/lib/action/donation-requests"
 import { getPrimaryPillButtonClass } from "@/lib/styles"
 import type { DonationRequest } from "@/types"
 
@@ -59,8 +62,8 @@ function DetailRow({
   )
 }
 
-// Client Component: renders the request details and owns the donate dialog.
-// All data arrives from the Server Component page — no client-side fetching.
+// Client Component: renders the request details and owns the donate form.
+// All request data arrives from the Server Component page — no client fetching.
 export function RequestDetailsClient({
   request,
   currentUser,
@@ -68,16 +71,33 @@ export function RequestDetailsClient({
   request: DonationRequest
   currentUser: { name: string; email: string }
 }) {
+  const router = useRouter()
   const [isDonateDialogOpen, setIsDonateDialogOpen] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const isPending = request.donationStatus === "pending"
 
-  function handleConfirmDonate() {
-    // The pending -> inprogress status change is intentionally not wired yet.
-    // This keeps the button visibly working without changing any stored data.
-    toast.info("Donation confirmation is coming soon", {
-      description: `Thanks, ${currentUser.name}. This request's status has not been changed.`,
-    })
-    setIsDonateDialogOpen(false)
+  async function handleConfirmDonate(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (isSubmitting) return
+
+    setIsSubmitting(true)
+    try {
+      const result = await donateToRequest(request._id)
+
+      if (!result.success) {
+        toast.error(result.message)
+        return
+      }
+
+      toast.success(result.message)
+      setIsDonateDialogOpen(false)
+      // Re-render the Server Component so the status and donor info update.
+      router.refresh()
+    } catch {
+      toast.error("Could not confirm your donation. Please try again.")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -164,7 +184,7 @@ export function RequestDetailsClient({
             </p>
           </div>
 
-          {/* Shown only once a donor has been assigned */}
+          {/* Shown once a donor has confirmed */}
           {request.donorName || request.donorEmail ? (
             <div className="rounded-xl border border-sky-500/30 bg-sky-500/8 p-4">
               <p className="text-xs font-bold tracking-wide text-sky-700 uppercase dark:text-sky-300">
@@ -204,52 +224,47 @@ export function RequestDetailsClient({
         </CardContent>
       </Card>
 
-      {/* Confirmation dialog: read-only donor identity, no status change yet */}
+      {/* PDF requirement: modal form with read-only donor name and email */}
       <AlertDialog open={isDonateDialogOpen} onOpenChange={setIsDonateDialogOpen}>
         <AlertDialogContent className="w-[calc(100%-2rem)]">
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm your donation</AlertDialogTitle>
             <AlertDialogDescription>
-              The requester will see the contact details below. Please
-              double-check them.
+              The requester will see the contact details below. Confirming
+              changes this request to inProgress.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
-          <div className="space-y-3 rounded-xl border border-border/70 bg-muted/30 p-4 text-sm">
-            <div className="flex items-start gap-3">
-              <User className="mt-0.5 size-4 shrink-0 text-primary" />
-              <div>
-                <p className="text-xs font-semibold text-muted-foreground">
-                  Donor name
-                </p>
-                <p className="font-semibold text-foreground">
-                  {currentUser.name}
-                </p>
-              </div>
+          <form onSubmit={handleConfirmDonate} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="donor-name">Donor name</Label>
+              <Input id="donor-name" readOnly value={currentUser.name} />
             </div>
-            <div className="flex items-start gap-3">
-              <Mail className="mt-0.5 size-4 shrink-0 text-primary" />
-              <div>
-                <p className="text-xs font-semibold text-muted-foreground">
-                  Donor email
-                </p>
-                <p className="font-semibold break-all text-foreground">
-                  {currentUser.email}
-                </p>
-              </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="donor-email">Donor email</Label>
+              <Input id="donor-email" readOnly value={currentUser.email} />
             </div>
-          </div>
+            <p className="text-xs text-muted-foreground">
+              These details come from your signed-in account and cannot be
+              edited here.
+            </p>
 
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              type="button"
-              className={getPrimaryPillButtonClass("default")}
-              onClick={handleConfirmDonate}
-            >
-              Confirm Donation
-            </AlertDialogAction>
-          </AlertDialogFooter>
+            <AlertDialogFooter>
+              <AlertDialogCancel type="button" disabled={isSubmitting}>
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                type="submit"
+                disabled={isSubmitting}
+                className={getPrimaryPillButtonClass("default")}
+              >
+                {isSubmitting ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : null}
+                {isSubmitting ? "Confirming..." : "Confirm Donation"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </form>
         </AlertDialogContent>
       </AlertDialog>
     </div>

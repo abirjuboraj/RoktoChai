@@ -13,7 +13,7 @@ const FEATURES = [
   {
     title: "Verified Request Workflow",
     description:
-      "Requests move clearly from pending to in-progress and completed, keeping both families and donors informed.",
+      "Requests move clearly from pending to inProgress to done, keeping both families and donors informed.",
     icon: ShieldCheck,
   },
   {

@@ -60,6 +60,27 @@ export async function updateDonationRequest(
   return toActionResult(result, "Could not update donation request")
 }
 
+// Confirms a donation from the details page. The backend reads the donor
+// identity from the JWT, so this action only needs to send the request id.
+export async function donateToRequest(
+  id: string
+): Promise<ApiActionResult> {
+  const result = await protectedMutation(
+    `${API_URL}/api/v1/donation-requests/${encodeURIComponent(id)}/donate`,
+    "PATCH"
+  )
+
+  if (result.success === true) {
+    revalidatePath(`/donation-requests/${id}`)
+    revalidatePath("/donation-requests")
+    revalidatePath("/dashboard")
+    revalidatePath("/dashboard/my-donation-requests")
+    revalidatePath("/dashboard/all-blood-donation-request")
+  }
+
+  return toActionResult(result, "Could not confirm your donation")
+}
+
 export async function updateDonationRequestStatus(
   id: string,
   status: "done" | "cancelled"
