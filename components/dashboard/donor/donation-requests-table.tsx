@@ -26,7 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
   DropdownMenu,
@@ -53,11 +53,14 @@ import type { DonationRequest } from "@/types"
 export function DonationRequestsTable({
   requests,
   allowManageActions = true,
+  allowStatusActions = true,
   emptyTitle = "No donation requests found",
   emptyDescription = "Create a blood donation request to see it listed here.",
 }: {
   requests: DonationRequest[]
   allowManageActions?: boolean
+  // Volunteers may update status but cannot edit or delete requests.
+  allowStatusActions?: boolean
   emptyTitle?: string
   emptyDescription?: string
 }) {
@@ -133,7 +136,7 @@ export function DonationRequestsTable({
                 <TableHead>Blood Group</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Donor Information</TableHead>
-                {allowManageActions ? (
+                {allowManageActions || allowStatusActions ? (
                   <TableHead className="pr-5 text-right">Actions</TableHead>
                 ) : null}
               </TableRow>
@@ -143,6 +146,8 @@ export function DonationRequestsTable({
               {requests.map((request) => {
                 const isBusy = busyId === request._id
                 const isInProgress = request.donationStatus === "inProgress"
+                const hasRowActions =
+                  allowManageActions || (allowStatusActions && isInProgress)
 
                 return (
                   <TableRow key={request._id}>
@@ -166,46 +171,7 @@ export function DonationRequestsTable({
                     </TableCell>
 
                     <TableCell>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <DonationStatusBadge status={request.donationStatus} />
-
-                        {/* Done and Cancel buttons appear ONLY while status is inProgress */}
-                        {isInProgress ? (
-                          <div className="flex items-center gap-1.5">
-                            <Button
-                              type="button"
-                              size="xs"
-                              variant="outline"
-                              disabled={isBusy}
-                              onClick={() =>
-                                handleStatusChange(request._id, "done")
-                              }
-                              className="cursor-pointer border-emerald-500/30 text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
-                            >
-                              {isBusy ? (
-                                <Loader2 className="size-3 animate-spin" />
-                              ) : (
-                                <Check className="size-3" />
-                              )}
-                              Done
-                            </Button>
-
-                            <Button
-                              type="button"
-                              size="xs"
-                              variant="outline"
-                              disabled={isBusy}
-                              onClick={() =>
-                                handleStatusChange(request._id, "cancelled")
-                              }
-                              className="cursor-pointer border-rose-500/30 text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
-                            >
-                              <X className="size-3" />
-                              Cancel
-                            </Button>
-                          </div>
-                        ) : null}
-                      </div>
+                      <DonationStatusBadge status={request.donationStatus} />
                     </TableCell>
 
                     {/* Donor info is shown while status is inProgress */}
@@ -225,7 +191,7 @@ export function DonationRequestsTable({
                       )}
                     </TableCell>
 
-                    {allowManageActions ? (
+                    {hasRowActions ? (
                       <TableCell className="pr-5 text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger
@@ -240,42 +206,89 @@ export function DonationRequestsTable({
                             <MoreVertical className="size-4" />
                           </DropdownMenuTrigger>
 
-                          <DropdownMenuContent align="end" className="w-40">
-                            <DropdownMenuItem
-                              render={
-                                <Link
-                                  href={`/donation-requests/${request._id}`}
-                                />
-                              }
-                            >
-                              <Eye className="size-4" />
-                              View Details
-                            </DropdownMenuItem>
+                          <DropdownMenuContent align="end" className="w-44">
+                            {allowManageActions ? (
+                              <>
+                                <DropdownMenuItem
+                                  render={
+                                    <Link
+                                      href={`/donation-requests/${request._id}`}
+                                    />
+                                  }
+                                >
+                                  <Eye className="size-4" />
+                                  View Details
+                                </DropdownMenuItem>
 
-                            <DropdownMenuItem
-                              render={
-                                <Link
-                                  href={`/dashboard/edit-donation-request/${request._id}`}
-                                />
-                              }
-                            >
-                              <Pencil className="size-4" />
-                              Edit
-                            </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  render={
+                                    <Link
+                                      href={`/dashboard/edit-donation-request/${request._id}`}
+                                    />
+                                  }
+                                >
+                                  <Pencil className="size-4" />
+                                  Edit
+                                </DropdownMenuItem>
+                              </>
+                            ) : null}
 
-                            <DropdownMenuSeparator />
+                            {/* Done / Cancel live in the actions menu and only
+                                appear while the request is inProgress. */}
+                            {isInProgress && allowStatusActions ? (
+                              <>
+                                {allowManageActions ? (
+                                  <DropdownMenuSeparator />
+                                ) : null}
 
-                            <DropdownMenuItem
-                              variant="destructive"
-                              onClick={() => setDeleteTarget(request)}
-                            >
-                              <Trash2 className="size-4" />
-                              Delete
-                            </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  disabled={isBusy}
+                                  onClick={() =>
+                                    handleStatusChange(request._id, "done")
+                                  }
+                                >
+                                  {isBusy ? (
+                                    <Loader2 className="size-4 animate-spin" />
+                                  ) : (
+                                    <Check className="size-4 text-emerald-600" />
+                                  )}
+                                  Mark as Done
+                                </DropdownMenuItem>
+
+                                <DropdownMenuItem
+                                  variant="destructive"
+                                  disabled={isBusy}
+                                  onClick={() =>
+                                    handleStatusChange(request._id, "cancelled")
+                                  }
+                                >
+                                  <X className="size-4" />
+                                  Cancel Donation
+                                </DropdownMenuItem>
+                              </>
+                            ) : null}
+
+                            {allowManageActions ? (
+                              <>
+                                {isInProgress && allowStatusActions ? (
+                                  <DropdownMenuSeparator />
+                                ) : null}
+
+                                <DropdownMenuItem
+                                  variant="destructive"
+                                  onClick={() => setDeleteTarget(request)}
+                                >
+                                  <Trash2 className="size-4" />
+                                  Delete
+                                </DropdownMenuItem>
+                              </>
+                            ) : null}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
-                    ) : null}
+                    ) : (
+                      <TableCell className="pr-5" />
+                    )}
                   </TableRow>
                 )
               })}
