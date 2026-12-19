@@ -29,6 +29,15 @@ export async function getMyDonationRequests(
   return Array.isArray(result.data) ? result.data : []
 }
 
+// Server-only reader: requests the signed-in user confirmed as a donor.
+export async function getDonatedRequests(): Promise<DonationRequest[]> {
+  const result = (await authFetch(
+    `${API_URL}/api/v1/donation-requests/donated`
+  )) as { data?: DonationRequest[] }
+
+  return Array.isArray(result.data) ? result.data : []
+}
+
 // Server-only reader: fetches all donation requests (admin & volunteer only).
 export async function getAllDonationRequests(
   status?: DonationStatus

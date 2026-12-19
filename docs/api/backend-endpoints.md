@@ -32,6 +32,7 @@ All responses use `{ success, message?, data? }`; errors use
 | GET | `/public` | none | Only `pending` requests |
 | GET | `/mine` | token | Own requests; `?status=pending\|inProgress\|done\|cancelled` |
 | GET | `/all` | admin/volunteer | All requests; same status filter |
+| GET | `/donated` | token | Requests where `donorId` is the signed-in user (giving journey) |
 | GET | `/:id` | token | Private details page data |
 | POST | `/` | donor/admin, active | Create request; status forced to `pending` |
 | PATCH | `/:id` | owner/admin, active | Edit pending request |
