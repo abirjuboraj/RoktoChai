@@ -61,6 +61,12 @@ the previously open "id vs email" decision.
 | PATCH | `/:id/role` | admin | `donor`/`volunteer`/`admin`; cannot change self |
 | PATCH | `/:id/status` | admin | `active`/`blocked`; cannot block self |
 
+## Stats — `/api/v1/stats`
+
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| GET | `/` | admin/volunteer | Returns `{ totalDonors, totalFunding, totalRequests }` |
+
 ## Funding — `/api/v1/fundings`
 
 | Method | Path | Auth | Purpose |
