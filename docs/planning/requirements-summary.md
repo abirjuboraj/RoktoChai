@@ -42,7 +42,7 @@ Notes to resolve:
 | Page | Route | Requirements |
 | --- | --- | --- |
 | Request details | not stated | All data from the create form; donate button opens a modal (donor name/email read-only) and confirming changes status `pending → inProgress`. Logged-out users are redirected to login. |
-| Funding | not stated | Tabular list of funds (user name, amount, date), "give fund" button using SSLCommerz or Stripe. Total funds on admin/volunteer dashboards is a challenge item. |
+| Funding | `/funding` | Tabular list of funds (user name, amount, date), "Give Fund" button/modal (Stripe payment integration planned). Total funds on admin/volunteer dashboards is a challenge item. |
 | Dashboard layout | — | Sidebar instead of top navbar; fully responsive; full-width; consistent color theme; charts/graphs; user profile section. |
 | Dashboard home | `/dashboard` | Donor: welcome message + up to 3 recent own requests (hidden if none), with recipient, location, date, time, blood group, status, donor info when inProgress, and edit/delete/view actions; "view my all request" button below. Admin/volunteer: welcome + 3 stat cards (total donors, total funding, total requests). |
 | Profile | `/dashboard/profile` | View/update name, avatar, address (district, upazila), blood group via edit-toggle form; email never editable; returns to read-only after save. |
