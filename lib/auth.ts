@@ -2,13 +2,13 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter"
 import { betterAuth } from "better-auth"
 import { jwt } from "better-auth/plugins"
 
-import { ensureConnected, getDb, isTransientDbError } from "@/lib/db"
+import { getDb, isTransientDbError } from "@/lib/db"
 
 // Same structure as fixmate: connect once at startup, then hand Better Auth a
-// real MongoDB adapter. The resilient Proxy retries transient read failures.
-const baseAdapter = mongodbAdapter(await getDb(), {
-  client: await ensureConnected(),
-})
+// real MongoDB adapter. getDb() already awaits the shared connection, so no
+// second ensureConnected() call is needed here. The resilient Proxy retries
+// transient read failures.
+const baseAdapter = mongodbAdapter(await getDb())
 
 const READ_METHODS = new Set(["findOne", "findMany", "count"])
 

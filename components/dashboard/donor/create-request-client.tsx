@@ -1,10 +1,13 @@
 "use client"
 
+import { useRouter } from "next/navigation"
+
 import { DonationRequestForm } from "@/components/dashboard/shared/donation-request-form"
 import { createDonationRequest } from "@/lib/action/donation-requests"
 import type { DashboardUser } from "@/types"
 
 export function CreateRequestClient({ user }: { user: DashboardUser }) {
+  const router = useRouter()
   const isBlocked = user.status === "blocked"
 
   return (
@@ -28,15 +31,21 @@ export function CreateRequestClient({ user }: { user: DashboardUser }) {
             }
           : undefined
       }
-      resetOnSuccess
-      onSubmitValues={(values) =>
-        createDonationRequest({
+      onSubmitValues={async (values) => {
+        const result = await createDonationRequest({
           requesterName: user.name,
           requesterEmail: user.email,
           ...values,
           donationStatus: "pending",
         })
-      }
+
+        if (result.success) {
+          router.push("/dashboard/my-donation-requests")
+          router.refresh()
+        }
+
+        return result
+      }}
     />
   )
 }

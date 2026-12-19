@@ -1,7 +1,8 @@
-import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
-import { auth } from "@/lib/auth"
+// Use the request-cached session reader so the layout, the page and the API
+// helpers share one session lookup instead of resolving it several times.
+import { getSession } from "@/lib/server"
 import type { DashboardUser, UserRole, UserStatus } from "@/types"
 
 // Server-only helper to read the signed-in user from Better Auth.
@@ -10,9 +11,7 @@ import type { DashboardUser, UserRole, UserStatus } from "@/types"
 export async function requireDashboardUser(
   callbackURL = "/dashboard"
 ): Promise<DashboardUser> {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  })
+  const session = await getSession()
 
   if (!session?.user) {
     redirect(`/login?callbackURL=${encodeURIComponent(callbackURL)}`)
