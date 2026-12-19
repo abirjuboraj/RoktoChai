@@ -46,9 +46,7 @@ export async function DonorHomeView({
   const recentRequests = myRequests.slice(0, 3)
   const recentDonations = donatedRequests.slice(0, 3)
 
-  // "Nearby" = same district (any upazila inside it); we only have names from
-  // bangladesh-geocode, not coordinates. Blood group has priority, then an
-  // exact upazila match, then the newest request.
+
   const norm = (value?: string | null) => (value ?? "").trim().toLowerCase()
   const donorDistrict = norm(district)
   const donorUpazila = norm(upazila)
@@ -138,7 +136,7 @@ export async function DonorHomeView({
         <Card className="border-border/75 bg-card shadow-xs">
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-bold">
-              Your Giving Journey
+              Your Donation Journey
             </CardTitle>
             <p className="text-xs text-muted-foreground">
               Requests where you are the confirmed donor.
