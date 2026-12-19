@@ -36,7 +36,7 @@ All responses use `{ success, message?, data? }`; errors use
 | POST | `/` | donor/admin, active | Create request; status forced to `pending` |
 | PATCH | `/:id` | owner/admin, active | Edit pending request |
 | DELETE | `/:id` | owner/admin | Delete request |
-| PATCH | `/:id/donate` | donor/admin, active | `pending → inProgress`; stores donor name/email/id from JWT |
+| PATCH | `/:id/donate` | donor/admin, active | `pending → inProgress`; stores donor name/email/id from JWT; the requester cannot donate to their own request (403) |
 | PATCH | `/:id/status` | token, active | Donor: own `inProgress → done/cancelled`; staff: all requests |
 
 Create payload (from `CreateDonationRequestPayload` on the client):
@@ -53,6 +53,7 @@ the previously open "id vs email" decision.
 
 | Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
+| GET | `/donors` | none | Public active donor search; `?bloodGroup=&district=&upazila=` |
 | GET | `/me` | token | Current profile |
 | PATCH | `/me` | token | Update name/image/blood group/district/upazila; email/role/status never accepted |
 | GET | `/` | admin | All users; `?status=active\|blocked`, `?search=` |

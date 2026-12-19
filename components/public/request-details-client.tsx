@@ -67,18 +67,22 @@ function DetailRow({
 export function RequestDetailsClient({
   request,
   currentUser,
+  currentUserId,
 }: {
   request: DonationRequest
   currentUser: { name: string; email: string }
+  currentUserId: string
 }) {
   const router = useRouter()
   const [isDonateDialogOpen, setIsDonateDialogOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const isPending = request.donationStatus === "pending"
+  // Donors can only help with someone else's request, never their own.
+  const isOwnRequest = request.requesterId === currentUserId
 
   async function handleConfirmDonate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isSubmitting) return
+    if (isSubmitting || isOwnRequest) return
 
     setIsSubmitting(true)
     try {
@@ -203,15 +207,19 @@ export function RequestDetailsClient({
       <Card className="border-border/75 bg-card/90 shadow-xs">
         <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <p className="text-base font-bold text-foreground">Want to help?</p>
+            <p className="text-base font-bold text-foreground">
+              {isOwnRequest ? "Your donation request" : "Want to help?"}
+            </p>
             <p className="text-sm text-muted-foreground">
-              {isPending
-                ? "Confirm as a donor and your contact details will be shared with the requester."
-                : `This request is ${request.donationStatus}, so it is no longer open for new donations.`}
+              {isOwnRequest
+                ? "You cannot donate to your own request. You can only donate to other people's requests."
+                : isPending
+                  ? "Confirm as a donor and your contact details will be shared with the requester."
+                  : `This request is ${request.donationStatus}, so it is no longer open for new donations.`}
             </p>
           </div>
 
-          {isPending ? (
+          {isPending && !isOwnRequest ? (
             <Button
               type="button"
               className={getPrimaryPillButtonClass("default", "w-full sm:w-auto")}

@@ -32,10 +32,10 @@ Notes to resolve:
 | Page | Route | Requirements |
 | --- | --- | --- |
 | Home | `/` | Navbar (logo, donation requests, login before auth; logo, donation requests, funding, avatar dropdown with dashboard/logout after auth). Banner with "Join as a donor" → registration and "Search Donors" → search. Featured section, contact form + contact number, themed footer with useful links. |
-| Blood donation requests | not stated | Only pending requests; card or tabular view; recipient name, location, blood group, date, time, view button. View leads to the private details page. |
-| Registration | not stated | email, name, avatar (ImgBB), blood group, district, upazila, password, confirm_password. Default role `donor`/`user`, default status `active`. No email verification, no forgot/reset password, no social login. |
-| Login | not stated | Email + password; navigation to/from registration. |
-| Search (challenge) | not stated | Blood group, district, upazila selectors + search button. No donor data before searching; results shown below after submit. |
+| Blood donation requests | `/donation-requests` | Only pending requests; card or tabular view (with switcher + blood group filter); recipient name, location, blood group, date, time, view button. View leads to the private details page. |
+| Registration | `/register` | email, name, avatar (ImgBB), blood group, district, upazila, password, confirm_password. Default role `donor`/`user`, default status `active`. No email verification, no forgot/reset password, no social login. |
+| Login | `/login` | Email + password; navigation to/from registration. |
+| Search (challenge) | `/search` | Blood group, district, upazila selectors + search button. No donor data before searching; results shown below after submit. |
 
 ### Private
 

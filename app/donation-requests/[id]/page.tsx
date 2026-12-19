@@ -29,6 +29,7 @@ export default async function DonationRequestDetailsPage({
         <RequestDetailsClient
           request={request}
           currentUser={{ name: currentUser.name, email: currentUser.email }}
+          currentUserId={currentUser.id}
         />
       </main>
 
