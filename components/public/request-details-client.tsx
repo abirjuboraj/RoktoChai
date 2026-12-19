@@ -238,19 +238,28 @@ export function RequestDetailsClient({
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm your donation</AlertDialogTitle>
             <AlertDialogDescription>
-              The requester will see the contact details below. Confirming
-              changes this request to inProgress.
+              The requester will see the contact details below.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
           <form onSubmit={handleConfirmDonate} className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="donor-name">Donor name</Label>
-              <Input id="donor-name" readOnly value={currentUser.name} />
+              <Input
+                id="donor-name"
+                readOnly
+                disabled
+                value={currentUser.name}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="donor-email">Donor email</Label>
-              <Input id="donor-email" readOnly value={currentUser.email} />
+              <Input
+                id="donor-email"
+                readOnly
+                disabled
+                value={currentUser.email}
+              />
             </div>
             <p className="text-xs text-muted-foreground">
               These details come from your signed-in account and cannot be
@@ -258,13 +267,13 @@ export function RequestDetailsClient({
             </p>
 
             <AlertDialogFooter>
-              <AlertDialogCancel type="button" disabled={isSubmitting}>
+              <AlertDialogCancel type="button" disabled={isSubmitting} className="cursor-pointer">
                 Cancel
               </AlertDialogCancel>
               <AlertDialogAction
                 type="submit"
                 disabled={isSubmitting}
-                className={getPrimaryPillButtonClass("default")}
+                className={`${getPrimaryPillButtonClass("default")} cursor-pointer`}
               >
                 {isSubmitting ? (
                   <Loader2 className="size-4 animate-spin" />

@@ -28,11 +28,13 @@ export async function DonorHomeView({
   userName,
   district,
   upazila,
+  bloodGroup,
 }: {
   userId: string
   userName: string
   district: string | null
   upazila: string | null
+  bloodGroup: string | null
 }) {
   const [myRequests, donatedRequests, publicRequests] = await Promise.all([
     getMyDonationRequests(),
@@ -44,30 +46,38 @@ export async function DonorHomeView({
   const recentRequests = myRequests.slice(0, 3)
   const recentDonations = donatedRequests.slice(0, 3)
 
-  // "Nearby" means matching the donor's saved upazila/district — we only have
-  // names from bangladesh-geocode, not coordinates. Same upazila ranks first.
-  const donorDistrict = (district ?? "").trim()
-  const donorUpazila = (upazila ?? "").trim()
+  // "Nearby" = same district (any upazila inside it); we only have names from
+  // bangladesh-geocode, not coordinates. Blood group has priority, then an
+  // exact upazila match, then the newest request.
+  const norm = (value?: string | null) => (value ?? "").trim().toLowerCase()
+  const donorDistrict = norm(district)
+  const donorUpazila = norm(upazila)
+  const donorBloodGroup = norm(bloodGroup)
   const hasLocation = Boolean(donorDistrict && donorUpazila)
 
-  const nearbyRequests = hasLocation
+  const rankedNearby = hasLocation
     ? publicRequests
       .filter((request) => request.requesterId !== userId)
-      .map((request) => ({
-        request,
-        score:
-          request.recipientUpazila === donorUpazila &&
-            request.recipientDistrict === donorDistrict
-            ? 2
-            : request.recipientDistrict === donorDistrict
-              ? 1
-              : 0,
-      }))
-      .filter((item) => item.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 3)
-      .map((item) => item.request)
+      .filter((request) => norm(request.recipientDistrict) === donorDistrict)
+      .map((request) => {
+        const sameGroup = norm(request.bloodGroup) === donorBloodGroup
+        const sameUpazila = norm(request.recipientUpazila) === donorUpazila
+
+        // Lower tier = better match.
+        const tier =
+          sameGroup && sameUpazila ? 0 : sameGroup ? 1 : sameUpazila ? 2 : 3
+
+        return {
+          request,
+          tier,
+          time: new Date(request.createdAt).getTime(),
+        }
+      })
+      .sort((a, b) => a.tier - b.tier || b.time - a.time)
+      .slice(0, 5)
     : []
+
+  const nearbyRequests = rankedNearby.map((item) => item.request)
 
   return (
     <div className="space-y-8">
@@ -194,25 +204,31 @@ export async function DonorHomeView({
           </CardContent>
         </Card>
 
-        {/* Pending requests from other users near the donor's saved location */}
+        {/* Pending requests from other users, ranked for this donor */}
         <Card className="border-border/75 bg-card shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <CardTitle className="text-base font-bold">
-              Open Requests Nearby
-            </CardTitle>
-            <Link
+            <div>
+              <CardTitle className="text-base font-bold">
+                Open Requests For You
+              </CardTitle>
+              <p className="text-xs text-muted-foreground">
+                In {district ?? "your district"} · ranked by blood group and
+                upazila
+              </p>
+            </div>
+            {/* <Link
               href="/donation-requests"
               className="text-xs font-semibold text-primary hover:underline"
             >
               Browse all
-            </Link>
+            </Link> */}
           </CardHeader>
           <CardContent className="space-y-3">
             {!hasLocation ? (
               <div className="space-y-3 py-4 text-center">
                 <p className="text-sm text-muted-foreground">
-                  Add your district and upazila in your profile to see open
-                  requests near you.
+                  Add your district, upazila and blood group in your profile to
+                  see matched requests near you.
                 </p>
                 <Link
                   href="/dashboard/profile"
@@ -226,10 +242,10 @@ export async function DonorHomeView({
               </div>
             ) : nearbyRequests.length === 0 ? (
               <p className="py-4 text-center text-sm text-muted-foreground">
-                No open requests near {donorUpazila}, {donorDistrict} right now.
+                No open requests in {district ?? "your district"} right now.
               </p>
             ) : (
-              nearbyRequests.map((request) => (
+              nearbyRequests.map((request, index) => (
                 <div
                   key={request._id}
                   className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/30 px-4 py-3"
@@ -237,9 +253,16 @@ export async function DonorHomeView({
                   <div className="flex min-w-0 items-center gap-3">
                     <BloodGroupBadge bloodGroup={request.bloodGroup} size="sm" />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-foreground">
-                        {request.recipientName}
-                      </p>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {request.recipientName}
+                        </p>
+                        {rankedNearby[index].tier === 0 ? (
+                          <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                            Best match
+                          </span>
+                        ) : null}
+                      </div>
                       <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
                         <MapPin className="size-3 shrink-0 text-primary" />
                         {request.recipientUpazila}, {request.recipientDistrict}

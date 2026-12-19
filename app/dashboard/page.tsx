@@ -24,6 +24,7 @@ export default async function DashboardHomePage() {
       userName={user.name}
       district={session?.user.district ?? null}
       upazila={session?.user.upazila ?? null}
+      bloodGroup={session?.user.bloodGroup ?? null}
     />
   )
 }

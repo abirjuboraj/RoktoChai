@@ -49,10 +49,10 @@ spells statuses `inprogress` / `canceled`; the project uses `inProgress` /
 └──────────────────────────────────────────────────────────────┘
         [ View my all request ]   ← required by the PDF
 
-┌ Your giving journey ────────────┬── Open requests nearby ───┐
-│ ● confirmed → ● completed       │ near Dhaka, Dhanmondi     │
-│ requests where YOU are the donor│ A+ Rahim · View details   │
-│ (donorId = current user)        │ B- Karim · View details   │
+┌ Your giving journey ────────────┬── Open requests for you ──┐
+│ ● confirmed → ● completed       │ in Dhaka · by blood group │
+│ requests where YOU are the donor│ A+ Rahim · Best match     │
+│ (donorId = current user)        │ B- Karim · View details    │
 └─────────────────────────────────┴────────────────────────────┘
 ```
 
@@ -97,22 +97,36 @@ to browse open requests.
 Data: the existing `/mine` endpoint filters on `requesterId`, so a new
 `GET /api/v1/donation-requests/donated` endpoint (query on `donorId`) is needed.
 
-#### Open requests nearby
+#### Open requests for you (nearby, smart-ranked)
 
 "Nearby" is **location-based matching**, not a geographic radius: the project
 only has district and upazila names (`bangladesh-geocode`), no coordinates.
+The donor's `district`, `upazila` and `bloodGroup` come from `getSession()`.
 
-- Take the donor's registered `district` and `upazila` from their profile
-  (Better Auth additional fields).
-- Start from `getPublicDonationRequests()` — already `pending` only.
-- Exclude the donor's own requests (`requesterId !== user.id`).
-- Rank: same upazila first, then same district. Take the top 2–3.
-- Show recipient, upazila/district, blood group badge, date and a View Details
-  link. Optionally highlight requests whose blood group matches the donor's,
-  but do not hard-filter on compatibility (the PDF does not require it).
-- If the donor has no district/upazila saved, or nothing matches, show an
-  honest empty state with a "Browse all open requests" link rather than
-  displaying unrelated requests under a "nearby" label.
+Hard filters:
+- `getPublicDonationRequests()` — already `pending` only.
+- `requesterId !== user.id` — keeps the self-donation rule.
+- `recipientDistrict === donorDistrict` (trimmed, lowercased) — any upazila
+  inside the donor's district qualifies; upazila is a ranker, not a filter.
+
+Ranking (lower tier first; newest `createdAt` breaks ties):
+
+| Tier | Condition |
+| --- | --- |
+| 0 | same blood group + same upazila — labelled "Best match" |
+| 1 | same blood group + another upazila of the district |
+| 2 | different blood group + same upazila |
+| 3 | different blood group + another upazila of the district |
+
+Cap: **5** results. Blood group takes priority over distance by decision —
+the donor can actually help with those requests.
+
+Display: heading "Open Requests For You" with a subtitle showing the district
+and the ranking rule; rows show blood group badge, recipient, upazila/district
+and a View link, with a "Best match" pill on tier-0 rows. Empty states: no
+saved location → "Update profile" link (the profile must have district, upazila
+and blood group); no same-district requests → message-only, with the single
+header "Browse all" link.
 
 ## Admin & Volunteer home (`/dashboard`)
 
@@ -199,12 +213,13 @@ The earlier gaps against the corrected design are closed:
    `donorId = user.id` — with blood group badge, status badge, recipient and a
    details link. `inProgress` rows show "You confirmed — waiting to complete".
    Empty state links to the public requests page.
-2. **Open Requests Nearby** now ranks public pending requests (excluding the
-   user's own) by exact upazila match first, then district match, and takes the
-   top 3. With no saved location, or no matches, it shows the honest empty
-   state with a profile-update / browse-all link.
-3. The donor's `district` / `upazila` come from the cached `getSession()` call in
-   `app/dashboard/page.tsx`; `DashboardUser` itself is unchanged.
+2. **Open Requests For You** filters to the donor's district, then ranks by
+   same blood group first and same upazila second (four tiers, newest as the
+   tie-breaker), capped at 5. Tier-0 rows get a "Best match" pill. Heading,
+   subtitle and empty-state copy describe the match now.
+3. The donor's `district`, `upazila` and `bloodGroup` come from the cached
+   `getSession()` call in `app/dashboard/page.tsx`; `DashboardUser` itself is
+   unchanged.
 4. `GET /api/v1/donation-requests/donated` exists (route before `/:id`) with
    `findDonationRequestsByDonor()` in the model and `getDonatedRequests()` in
    `lib/api/donation-requests.ts`.
