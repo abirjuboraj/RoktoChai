@@ -30,14 +30,14 @@ All responses use `{ success, message?, data? }`; errors use
 | Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
 | GET | `/public` | none | Only `pending` requests |
-| GET | `/mine` | token | Own requests; `?status=pending\|inprogress\|done\|canceled` |
+| GET | `/mine` | token | Own requests; `?status=pending\|inprogress\|done\|cancelled` |
 | GET | `/all` | admin/volunteer | All requests; same status filter |
 | GET | `/:id` | token | Private details page data |
 | POST | `/` | donor/admin, active | Create request; status forced to `pending` |
-| PATCH | `/:id` | owner, active | Edit own pending request |
-| DELETE | `/:id` | owner | Delete own request |
+| PATCH | `/:id` | owner/admin, active | Edit pending request |
+| DELETE | `/:id` | owner/admin | Delete request |
 | PATCH | `/:id/donate` | donor/admin, active | `pending → inprogress`; stores donor name/email/id from JWT |
-| PATCH | `/:id/status` | token, active | Donor: own `inprogress → done/canceled`; staff: all requests |
+| PATCH | `/:id/status` | token, active | Donor: own `inprogress → done/cancelled`; staff: all requests |
 
 Create payload (from `CreateDonationRequestPayload` on the client):
 `recipientName`, `recipientDistrict`, `recipientUpazila`, `hospitalName`,

@@ -46,9 +46,9 @@ Notes to resolve:
 | Dashboard layout | — | Sidebar instead of top navbar; fully responsive; full-width; consistent color theme; charts/graphs; user profile section. |
 | Dashboard home | `/dashboard` | Donor: welcome message + up to 3 recent own requests (hidden if none), with recipient, location, date, time, blood group, status, donor info when inprogress, and edit/delete/view actions; "view my all request" button below. Admin/volunteer: welcome + 3 stat cards (total donors, total funding, total requests). |
 | Profile | `/dashboard/profile` | View/update name, avatar, address (district, upazila), blood group via edit-toggle form; email never editable; returns to read-only after save. |
-| My donation requests | `/dashboard/my-donation-requests` | All own requests in tabular form; filter by pending/inprogress/done/canceled; pagination (challenge, otherwise show all). |
+| My donation requests | `/dashboard/my-donation-requests` | All own requests in tabular form; filter by pending/inprogress/done/cancelled; pagination (challenge, otherwise show all). |
 | Create donation request | `/dashboard/create-donation-request` | Requester name/email read-only; recipient name/district/upazila; hospital; address; blood group; date; time; message. Status defaults to `pending` with no input field. Blocked users cannot create requests. |
-| Edit donation request | not stated | Reached from edit buttons in donor tables. |
+| Edit donation request | `/dashboard/edit-donation-request/[id]` | Reached from edit buttons in donor/admin tables; donor (own) or admin (any) can edit `pending` requests. |
 | All users (admin) | `/dashboard/all-users` | Tabular users with active/blocked filter; avatar, email, name, role, status; block/unblock, make volunteer, make admin; three-dot menu suggested. |
 | All requests (admin/volunteer) | `/dashboard/all-blood-donation-request` | Same as My Donation Requests, but admin manages all users' requests. Volunteer restricted to filtering + status update only. |
 
@@ -56,9 +56,16 @@ Routes not named in the PDF need to be proposed and approved before implementati
 
 ## Donation status lifecycle
 
-`pending` → (donate confirmation) `inprogress` → `done` or `canceled`.
+`pending` → (donate confirmation) `inprogress` → `done` or `cancelled`.
 Done/cancel buttons are visible only while the status is `inprogress`, and are hidden
 afterward. Tables filter on all four values.
+
+```mermaid
+flowchart LR
+  P["pending"] -->|"Donor confirms donation"| I["inprogress"]
+  I -->|"Donation completed"| D["done"]
+  I -->|"Donation cancelled"| C["cancelled"]
+```
 
 ## Technology stack (from the PDF)
 

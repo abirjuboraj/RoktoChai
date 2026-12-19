@@ -3,6 +3,13 @@
 Status: approved. Scope: structure, configuration and server bootstrap only. No feature
 implementation is included.
 
+```mermaid
+flowchart LR
+  C["Next.js Client (App Router)"] -->|"JWT Cookie / Bearer"| A["Express Auth & Role Middleware"]
+  A -->|"Verified User"| R["Modular Route Handlers"]
+  R -->|"Mongoose / MongoDB"| DB[("MongoDB")]
+```
+
 ## Repository layout
 
 - The Next.js frontend remains at the root of the `RoktoChai` repository and is unchanged.
