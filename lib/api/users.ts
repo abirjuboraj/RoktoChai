@@ -1,5 +1,10 @@
 import { authFetch } from "@/lib/server"
-import type { DashboardUser, UserProfile, UserStatus } from "@/types"
+import type {
+  BloodGroup,
+  DashboardUser,
+  UserProfile,
+  UserStatus,
+} from "@/types"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
@@ -22,4 +27,43 @@ export async function getMyProfile(): Promise<UserProfile | null> {
   }
 
   return result.data ?? null
+}
+
+export type DonorSearchResult = {
+  _id?: string
+  id?: string
+  name: string
+  email?: string
+  image?: string | null
+  bloodGroup?: BloodGroup | null
+  district?: string | null
+  upazila?: string | null
+}
+
+// Public reader: searches active donors by blood group, district, and/or upazila.
+export async function searchDonors(filters: {
+  bloodGroup?: BloodGroup | ""
+  district?: string
+  upazila?: string
+}): Promise<{ success: boolean; message?: string; data: DonorSearchResult[] }> {
+  const params = new URLSearchParams()
+  if (filters.bloodGroup) params.set("bloodGroup", filters.bloodGroup)
+  if (filters.district) params.set("district", filters.district)
+  if (filters.upazila) params.set("upazila", filters.upazila)
+
+  const res = await fetch(
+    `${API_URL}/api/v1/users/donors?${params.toString()}`,
+    { cache: "no-store" }
+  )
+  const result = (await res.json()) as {
+    success?: boolean
+    message?: string
+    data?: DonorSearchResult[]
+  }
+
+  return {
+    success: res.ok && result.success !== false,
+    message: result.message,
+    data: Array.isArray(result.data) ? result.data : [],
+  }
 }

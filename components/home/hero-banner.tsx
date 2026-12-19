@@ -61,19 +61,16 @@ export function HeroBanner() {
               {HERO_BANNER_CONTENT.primaryCtaLabel}
             </Link>
 
-            {/* Search button action will be wired once the Search Donors page is ready */}
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
+            <Link
+              href="/search"
               className={getSecondaryPillButtonClass(
                 "lg",
-                "h-11 cursor-pointer px-7 text-sm font-semibold"
+                "h-11 px-7 text-sm font-semibold"
               )}
             >
               <Search className="size-4 text-primary" />
               {HERO_BANNER_CONTENT.secondaryCtaLabel}
-            </Button>
+            </Link>
           </div>
 
           <dl className="grid grid-cols-1 gap-4 border-t border-border/70 pt-6 sm:grid-cols-3">
