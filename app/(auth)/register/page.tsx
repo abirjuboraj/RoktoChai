@@ -63,6 +63,11 @@ export default function RegisterPage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
+    if (!avatarFile) {
+      toast.error("Please upload a profile image")
+      return
+    }
+
     if (password !== confirmPassword) {
       toast.error("Passwords do not match")
       return
@@ -159,7 +164,9 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="avatar">Profile Image</Label>
+            <Label htmlFor="avatar">
+              Profile Image <span className="text-destructive">*</span>
+            </Label>
             <div className="flex items-center gap-3">
               <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-linear-to-br from-rose-500 to-amber-400 text-xs font-bold text-white">
                 {avatarPreview ? (
@@ -181,6 +188,7 @@ export default function RegisterPage() {
                   type="file"
                   accept="image/*"
                   onChange={handleAvatarChange}
+                  required
                   className="cursor-pointer"
                 />
                 <p className="mt-1 truncate text-xs text-muted-foreground">

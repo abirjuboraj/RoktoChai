@@ -28,10 +28,15 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { updateMyProfile } from "@/lib/action/users"
+import { authClient } from "@/lib/auth-client"
 import { BLOOD_GROUPS } from "@/lib/constants"
 import { getPrimaryPillButtonClass, SELECT_FIELD_CLASS } from "@/lib/styles"
 import { uploadImage } from "@/lib/uploadImage"
-import type { BloodGroup, UserProfile } from "@/types"
+import type {
+  BloodGroup,
+  UpdateProfilePayload,
+  UserProfile,
+} from "@/types"
 
 export function ProfileClient({ user }: { user: UserProfile }) {
   const router = useRouter()
@@ -99,20 +104,37 @@ export function ProfileClient({ user }: { user: UserProfile }) {
         setImage(uploaded.url)
       }
 
-      const result = await updateMyProfile({
-        name: name.trim(),
-        image: nextImageUrl,
-        bloodGroup,
-        district,
-        upazila,
-      })
+      // Only send fields that have a value. The backend rejects empty strings,
+      // and omitting `image` keeps the existing avatar when the user picks none.
+      const payload: UpdateProfilePayload = { name: name.trim() }
+      if (nextImageUrl) payload.image = nextImageUrl
+      if (bloodGroup) payload.bloodGroup = bloodGroup
+      if (district) payload.district = district
+      if (upazila) payload.upazila = upazila
+
+      const result = await updateMyProfile(payload)
 
       if (!result.success) {
         toast.error(result.message)
         return
       }
 
-      toast.success(result.message)
+      // The Express API writes straight to MongoDB, but the navbar and sidebar
+      // read the avatar from Better Auth's cached session. Updating through the
+      // auth client refreshes that cache and broadcasts the change to them.
+      const sessionUpdate = await authClient.updateUser({
+        name: name.trim(),
+        ...(nextImageUrl ? { image: nextImageUrl } : {}),
+        ...(bloodGroup ? { bloodGroup } : {}),
+        ...(district ? { district } : {}),
+        ...(upazila ? { upazila } : {}),
+      })
+      if (sessionUpdate.error) {
+        toast.error("Profile saved, but please sign in again to refresh your profile image.")
+      } else {
+        toast.success(result.message)
+      }
+
       setAvatarFile(null)
       setAvatarPreview(null)
       setIsEditing(false)

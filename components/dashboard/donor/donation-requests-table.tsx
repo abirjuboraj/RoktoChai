@@ -287,7 +287,15 @@ export function DonationRequestsTable({
                         </DropdownMenu>
                       </TableCell>
                     ) : (
-                      <TableCell className="pr-5" />
+                      <TableCell className="pr-5 text-right">
+                        {/* No actions available for this role/status. */}
+                        <span
+                          className="text-xs text-muted-foreground"
+                          title="No actions available"
+                        >
+                          —
+                        </span>
+                      </TableCell>
                     )}
                   </TableRow>
                 )

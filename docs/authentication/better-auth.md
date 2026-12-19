@@ -68,9 +68,13 @@ change only takes effect after the user gets a fresh token.
 - Selecting a file shows only a local preview. The ImgBB upload runs when the
   user clicks **Create account**, then the returned URL is passed to
   `signUp.email`.
-- The avatar field is optional so a missing API key does not block registration.
-  ImgBB itself rejects very small/transparent test PNGs with error 103 — use a
-  normal photo.
+- The avatar field is required. Registration stops with a toast when no file is
+  chosen, and `IMGBB_API_KEY` must be set for the upload to succeed. ImgBB itself
+  rejects very small/transparent test PNGs with error 103 — use a normal photo.
+- After a profile update, `components/dashboard/shared/profile-client.tsx` also
+  calls `authClient.updateUser` with the new name/image. The Express API writes
+  to MongoDB, but the navbar and sidebar read the avatar from Better Auth's
+  cached session, so this extra call keeps the avatar consistent everywhere.
 
 ## Deferred work
 
