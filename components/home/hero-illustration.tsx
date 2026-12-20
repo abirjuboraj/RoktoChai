@@ -40,13 +40,20 @@ export function HeroIllustration() {
       </div>
 
       {/* Three vertically stacked glass info cards */}
-      <div className="relative z-20 flex w-full max-w-sm flex-col gap-3.5 lg:-ml-24 lg:w-64 lg:shrink-0">
-        {FLOATING_CARDS.map((card) => {
+      {/* <div className="relative z-20 flex w-full max-w-sm flex-col gap-4 lg:-ml-16 lg:w-[290px] lg:shrink-0">
+        {FLOATING_CARDS.map((card, index) => {
           const Icon = card.icon
+          const staggerClass =
+            index === 1
+              ? "lg:translate-x-[30px]"
+              : index === 2
+                ? "lg:translate-x-[60px]"
+                : ""
+
           return (
             <div
               key={card.title}
-              className="flex items-center gap-3.5 rounded-2xl border border-white/15 bg-[#220a10]/80 px-4 py-3.5 shadow-xl backdrop-blur-md transition-colors hover:border-rose-400/40 hover:bg-[#2c0d15]/90"
+              className={`flex min-h-[84px] items-center gap-3.5 rounded-2xl border border-white/15 bg-[#220a10]/80 px-4 py-4 shadow-xl backdrop-blur-md transition-colors hover:border-rose-400/40 hover:bg-[#2c0d15]/90 ${staggerClass}`}
             >
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/35 bg-rose-500/20 text-rose-400">
                 <Icon className="size-4" />
@@ -62,7 +69,7 @@ export function HeroIllustration() {
             </div>
           )
         })}
-      </div>
+      </div> */}
     </div>
   )
 }
