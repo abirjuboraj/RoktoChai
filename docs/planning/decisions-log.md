@@ -13,7 +13,7 @@ Only decisions that have been discussed and approved are recorded here.
 | 7 | Backend deployment | Vercel serverless (`api/index.ts` + `vercel.json`) | See `docs/architecture/backend-setup.md`. |
 | 8 | Backend source layout | `src/` sources, `dist/` build output | See `docs/architecture/backend-setup.md`. |
 | 9 | UI library | ShadCn UI | Keep the already-installed shadcn/ui setup; component source is owned by the project and can be restyled for a unique design. No competing provider/theme system is added. |
-| 10 | Payment gateway | SSLCommerz | Recommended by the PDF; supports Bangladeshi payment methods. |
+| 10 | Payment gateway | Stripe | PDF allows `Stripe/SSLCommerz (recommended)`; SSLCommerz dropped. Stripe Checkout (hosted) + verify-on-success pattern from fixmate. |
 | 11 | Role authority | JWT payload | Better Auth's `jwt()` plugin embeds the role; the backend authorizes from the verified token without a DB lookup. Role changes require a fresh token. |
 | 12 | MongoDB connection | Cached, fail-fast client | `src/config/db.ts` connects once, de-duplicates concurrent attempts, throws on failure, and is awaited at startup and per serverless request. |
 | 13 | API base path | `/api/v1` | All routers are registered through `src/routes/index.ts`, mounted at `/api/v1`. |
@@ -29,3 +29,6 @@ Only decisions that have been discussed and approved are recorded here.
 | 21 | Dashboard layout | Floating sidebar rail + framed workspace | No top navbar; user profile spotlight card near top of sidebar, role-filtered icon-badged links, and bottom `Home` + `Logout` dock (`docs/design/dashboard.md`). |
 | 22 | Dashboard auth guard | Server-side `auth.api.getSession` | `app/dashboard/layout.tsx` checks session on the server with `headers()`, preventing login redirects on private-route reloads. |
 | 23 | Dashboard navigation | Single role-filtered list | `DASHBOARD_NAV_ITEMS` + `getDashboardNavLinks(role)` in `lib/navigation.ts` controls sidebar links for `donor`, `admin`, and `volunteer`. |
+| 24 | Funding storage | Dedicated `fundings` collection | Separate Stripe-ready schema in `RoktoChai-server`; identity from JWT; no client-supplied `transactionId`. |
+| 25 | Payment verification | Verify on success page | `GET /verify-session?session_id=` from `/funding/success`; idempotent by `stripeSessionId`. Webhook can be added later. |
+| 26 | Payment currency | BDT (৳) | `unit_amount` = ৳ × 100 (paisa); UI and stored `amount` stay in major BDT units. |

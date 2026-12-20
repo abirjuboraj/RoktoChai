@@ -95,8 +95,9 @@ flowchart LR
 ## Resolved decisions
 
 See `docs/planning/decisions-log.md` for the full log. The UI library is **ShadCn UI**
-(already installed in the project), the payment gateway is **SSLCommerz**, and role
-checks read the **JWT payload**.
+(already installed in the project), the payment gateway is **Stripe** (Stripe or
+SSLCommerz are allowed by the PDF; SSLCommerz was dropped), and role checks read the
+**JWT payload**. See `docs/planning/stripe-funding-plan.md` for the step-by-step plan.
 
 ## Open decisions
 
