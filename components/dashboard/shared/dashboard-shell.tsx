@@ -18,6 +18,16 @@ export function DashboardShell({
   children: React.ReactNode
 }) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [isClosing, setIsClosing] = useState(false)
+
+  function handleCloseMobile() {
+    if (!mobileOpen || isClosing) return
+    setIsClosing(true)
+    setTimeout(() => {
+      setMobileOpen(false)
+      setIsClosing(false)
+    }, 180)
+  }
 
   return (
     <div className="relative flex min-h-svh w-full bg-muted/40">
@@ -45,14 +55,22 @@ export function DashboardShell({
           <button
             type="button"
             aria-label="Close sidebar overlay"
-            onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 bg-foreground/35 backdrop-blur-xs"
+            onClick={handleCloseMobile}
+            className={`fixed inset-0 bg-black/50 backdrop-blur-xs duration-200 ${
+              isClosing ? "animate-out fade-out" : "animate-in fade-in"
+            }`}
           />
-          <div className="relative z-10 h-full animate-in p-2.5 duration-200 slide-in-from-left">
+          <div
+            className={`relative z-10 h-full p-2.5 duration-200 ${
+              isClosing
+                ? "animate-out slide-out-to-left"
+                : "animate-in slide-in-from-left"
+            }`}
+          >
             <DashboardSidebar
               user={user}
-              onNavigate={() => setMobileOpen(false)}
-              onClose={() => setMobileOpen(false)}
+              onNavigate={handleCloseMobile}
+              onClose={handleCloseMobile}
               className="rounded-3xl border border-border/75 shadow-2xl"
             />
           </div>
