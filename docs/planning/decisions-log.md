@@ -32,3 +32,4 @@ Only decisions that have been discussed and approved are recorded here.
 | 24 | Funding storage | Dedicated `fundings` collection | Separate Stripe-ready schema in `RoktoChai-server`; identity from JWT; no client-supplied `transactionId`. |
 | 25 | Payment verification | Verify on success page | `GET /verify-session?session_id=` from `/funding/success`; idempotent by `stripeSessionId`. Webhook can be added later. |
 | 26 | Payment currency | BDT (৳) | `unit_amount` = ৳ × 100 (paisa); UI and stored `amount` stay in major BDT units. |
+| 27 | Funding access | Any signed-in user | Blocked users may give funds too; `verifyActive` applies only to donation-request creation. |

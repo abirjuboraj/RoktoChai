@@ -71,18 +71,25 @@ the previously open "id vs email" decision.
 
 | Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
-| GET | `/` | token | All funds + `total` |
-| POST | `/` | token, active | Record a funding with amount + transaction id |
+| GET | `/` | token | All funds + `total` (aggregated over `paymentStatus: "paid"`) |
+| POST | `/create-checkout-session` | token | Validate `{ amount }` (whole BDT, 10–1,000,000) and create a Stripe Checkout Session |
+| GET | `/verify-session?session_id=` | token | Retrieve the session from Stripe, verify payment + ownership, record the funding once |
 
-**PLACEHOLDER:** SSLCommerz checkout/verification is not implemented. The endpoint
-currently trusts a client-supplied `transactionId`. Replace it with verified
-payment callbacks when SSLCommerz credentials and webhook handling are ready.
+Stripe Checkout runs in `bdt` with `unit_amount = ৳ × 100` (paisa). Identity
+(`userId`, `userName`, `userEmail`) comes from the verified JWT, never from the
+client body. `createCheckoutSession` returns `{ url, sessionId }`;
+`verifyCheckoutSession` returns `{ paid, funding }` and is idempotent on
+`stripeSessionId`. Both endpoints require only a valid token — blocked users may
+give funds; `verifyActive` is restricted to donation-request creation.
+Success/cancel URLs are derived from the first `CLIENT_ORIGIN` entry.
 
 ## Collections
 
 - `donationRequests` — request fields, `donationStatus`, donor info, timestamps
 - `user` — Better Auth collection (`role`, `status`, blood group, district, upazila)
-- `fundings` — amount, currency, transaction id, payment status, timestamps
+- `fundings` — `userId`, `userName`, `userEmail`, `amount` (BDT), `currency`,
+  `stripeSessionId` (unique sparse index), `transactionId`, `paymentStatus`,
+  `paidAt`, timestamps
 
 ## Frontend wiring
 
@@ -94,6 +101,6 @@ remains for read-side helpers (for example `locations.ts`).
 
 ## Not implemented yet
 
-Search donors, the AI chatbot, SSLCommerz verification, and the other dashboard
-tables (they still show placeholders). These are intentionally out of scope for
-this backend pass.
+Search donors, the AI chatbot, Stripe webhook handling (verification currently
+happens on the client success page), and the other dashboard tables (they still
+show placeholders). These are intentionally out of scope for this backend pass.

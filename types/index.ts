@@ -122,6 +122,36 @@ export type ApiActionResult = {
   message: string
 }
 
+// A row in the dedicated `fundings` collection (Stripe-verified payments).
+export type FundingRecord = {
+  _id: string
+  userId: string
+  userName: string
+  userEmail: string
+  amount: number
+  currency: string
+  stripeSessionId: string
+  transactionId: string
+  paymentStatus: "pending" | "paid"
+  paidAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type FundingCheckoutResult = {
+  success: boolean
+  message: string
+  url?: string
+  sessionId?: string
+}
+
+export type FundingVerificationResult = {
+  paid: boolean
+  funding: FundingRecord | null
+  status?: string
+  message?: string
+}
+
 export type SectionContainerProps = {
   id?: string
   children: React.ReactNode
