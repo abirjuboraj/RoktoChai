@@ -269,13 +269,14 @@ export function FundingClient({
             </div>
 
             <AlertDialogFooter>
-              <AlertDialogCancel type="button" disabled={isSubmitting}>
+              <AlertDialogCancel type="button" disabled={isSubmitting} className="cursor-pointer">
                 Cancel
               </AlertDialogCancel>
               <AlertDialogAction
                 type="submit"
                 disabled={isSubmitting}
-                className={getPrimaryPillButtonClass("default")}
+
+                className={`${getPrimaryPillButtonClass("default")}, cursor-pointer`}
               >
                 {isSubmitting ? "Redirecting to Stripe…" : "Proceed to Donate"}
               </AlertDialogAction>
@@ -283,6 +284,6 @@ export function FundingClient({
           </form>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </div >
   )
 }

@@ -1,7 +1,5 @@
 import { notFound } from "next/navigation"
 
-import { Footer } from "@/components/home/footer"
-import { Navbar } from "@/components/navbar"
 import { RequestDetailsClient } from "@/components/public/request-details-client"
 import { getDonationRequestById } from "@/lib/api/donation-requests"
 import { requireDashboardUser } from "@/lib/session"
@@ -22,18 +20,12 @@ export default async function DonationRequestDetailsPage({
   if (!request) notFound()
 
   return (
-    <div className="flex min-h-svh flex-col">
-      <Navbar />
-
-      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
-        <RequestDetailsClient
-          request={request}
-          currentUser={{ name: currentUser.name, email: currentUser.email }}
-          currentUserId={currentUser.id}
-        />
-      </main>
-
-      <Footer />
-    </div>
+    <main className="mx-auto w-full max-w-4xl px-5 py-10 sm:px-8 sm:py-14">
+      <RequestDetailsClient
+        request={request}
+        currentUser={{ name: currentUser.name, email: currentUser.email }}
+        currentUserId={currentUser.id}
+      />
+    </main>
   )
 }
