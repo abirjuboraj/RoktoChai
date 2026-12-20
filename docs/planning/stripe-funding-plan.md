@@ -41,6 +41,7 @@ Stripe Checkout with verification on the success page (no webhook in the first p
 | GET | `/` | token | All fundings + `total` |
 | POST | `/create-checkout-session` | token | Validate `{ amount }`, create Stripe Checkout Session |
 | GET | `/verify-session?session_id=` | token | Retrieve session, verify `paid` + email, record funding once |
+| GET | `/checkout-status?session_id=` | token | Guard for result pages (exists / owned / isFundingSession / paymentStatus) |
 
 ### Planned client files
 
@@ -209,12 +210,48 @@ Stripe Checkout with verification on the success page (no webhook in the first p
   skeleton isn't shown on those routes.
 - Verified: `npm run typecheck` ✅, `npm run lint` ✅ (4 pre-existing warnings),
   `npm run build` ✅ — `/funding/success` and `/funding/cancel` are dynamic.
-- Awaiting review before Step 10 (end-to-end Stripe test-mode run).
+- **Follow-up (user-reported issue):** result pages were reachable by typing the
+  URLs. Fixed with decision #28 — `cancel_url` now also carries
+  `{CHECKOUT_SESSION_ID}`; new `GET /checkout-status` returns
+  `{ exists, owned, isFundingSession, paymentStatus }` (and `exists: false` for
+  unknown ids). Success page redirects unless the session is real, JWT-owned,
+  from the funding flow, and `paid`; cancel page requires a real, JWT-owned,
+  still-unpaid session. Added `getFundingCheckoutStatus()` on the client.
+  Verified: both `typecheck`s and client `build` pass.
 
-### Step 10 — End-to-end test (Stripe test mode) ⏳
+### Step 10 — End-to-end test (Stripe test mode) ✅
 
-_Pending._
+- Restarted the client on port 3000 as `npm run dev` (the previous `next start`
+  process was serving the pre-fix build).
+- Server smoke: `/` and `/api/v1/health` → 200; funding routes without a token
+  → 401. Both `typecheck`s and the client `build` pass.
+- With a temporary test user (created and deleted during the test): created a
+  Stripe Checkout Session via `POST /create-checkout-session` (returned a real
+  `cs_test_…` id and URL), then verified:
+  - `GET /checkout-status?session_id=<real>` → `{ exists: true, owned: true,
+    isFundingSession: true, paymentStatus: "unpaid" }`; bogus id → `exists: false`.
+  - `/funding/success` with the real-but-unpaid id → redirects to
+    `/funding?payment=unverified`; with no id → `/funding`; with a bogus id →
+    `/funding?payment=unverified`. Anonymous → `/login?callbackURL=%2Ffunding`.
+  - `/funding/cancel` with the real unpaid id → renders the cancel page; with no
+    id or a bogus id → redirects to `/funding`.
+  - `GET /verify-session` on the unpaid session → `{ success: false, paid: false,
+    status: "unpaid" }`, and `fundings` stayed empty (`count 0`, `total 0`).
+- User confirmed the full flow works, including completing a Stripe test-card
+  checkout: a `paid` session reaches `/funding/success` and inserts a funding
+  row, and the table/total update afterwards.
+- Temporary test user and all local test artifacts were removed.
 
-### Step 11 — Final docs & READMEs ⏳
+### Step 11 — Final docs & READMEs ✅
 
-_Pending._
+- Replaced the client's template `README.md` with the real project README:
+  purpose, live-URL placeholder, key features, the Stripe funding flow, setup and
+  environment variables, scripts, npm packages, and layout.
+- Added `RoktoChai-server/README.md` (the server had none): setup/env, scripts,
+  API overview, the `fundings` collection schema, Stripe flow, aggregation note,
+  npm packages, and Vercel deployment notes.
+- `docs/api/backend-endpoints.md`, `docs/planning/decisions-log.md`, and this
+  plan/work log are now fully in sync with the implementation (decisions #10 and
+  #24–#28, real funding endpoints, result-page guards).
+- Step 10 marked complete after user confirmation of a real test-card checkout.
+- All 11 steps are done; the Stripe funding feature is ready for final review.

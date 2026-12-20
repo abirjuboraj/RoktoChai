@@ -74,6 +74,7 @@ the previously open "id vs email" decision.
 | GET | `/` | token | All funds + `total` (aggregated over `paymentStatus: "paid"`) |
 | POST | `/create-checkout-session` | token | Validate `{ amount }` (whole BDT, 10–1,000,000) and create a Stripe Checkout Session |
 | GET | `/verify-session?session_id=` | token | Retrieve the session from Stripe, verify payment + ownership, record the funding once |
+| GET | `/checkout-status?session_id=` | token | Lightweight guard for result pages: `{ exists, owned, isFundingSession, paymentStatus }` |
 
 Stripe Checkout runs in `bdt` with `unit_amount = ৳ × 100` (paisa). Identity
 (`userId`, `userName`, `userEmail`) comes from the verified JWT, never from the
@@ -81,7 +82,8 @@ client body. `createCheckoutSession` returns `{ url, sessionId }`;
 `verifyCheckoutSession` returns `{ paid, funding }` and is idempotent on
 `stripeSessionId`. Both endpoints require only a valid token — blocked users may
 give funds; `verifyActive` is restricted to donation-request creation.
-Success/cancel URLs are derived from the first `CLIENT_ORIGIN` entry.
+Success/cancel URLs are derived from the first `CLIENT_ORIGIN` entry; both carry
+`{CHECKOUT_SESSION_ID}` so the result pages can reject direct URL visits.
 
 ## Collections
 

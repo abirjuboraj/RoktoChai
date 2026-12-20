@@ -12,7 +12,10 @@ import {
 } from "lucide-react"
 
 import { Card, CardContent } from "@/components/ui/card"
-import { verifyStripeSession } from "@/lib/api/fundings"
+import {
+  getFundingCheckoutStatus,
+  verifyStripeSession,
+} from "@/lib/api/fundings"
 import { getSession } from "@/lib/server"
 import {
   getPrimaryPillButtonClass,
@@ -50,8 +53,24 @@ export default async function FundingSuccessPage({
 
   if (!sessionId) redirect("/funding")
 
+  // A bare URL must never render a success page: require a real, paid session
+  // that belongs to this user and was created by our funding flow.
+  const status = await getFundingCheckoutStatus(sessionId)
+  if (
+    !status.exists ||
+    !status.owned ||
+    !status.isFundingSession ||
+    status.paymentStatus !== "paid"
+  ) {
+    redirect("/funding?payment=unverified")
+  }
+
   // The backend verifies the session with Stripe and records the funding once.
   const result = await verifyStripeSession(sessionId)
+  if (!result.paid || !result.funding) {
+    redirect("/funding?payment=unverified")
+  }
+
   const funding = result.funding
   const verified = result.paid && funding !== null
   const amount = funding ? Number(funding.amount) : NaN

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { AlertTriangle, RotateCcw, ShieldX, XCircle } from "lucide-react"
 
 import { Card, CardContent } from "@/components/ui/card"
+import { getFundingCheckoutStatus } from "@/lib/api/fundings"
 import { getSession } from "@/lib/server"
 import {
   getPrimaryPillButtonClass,
@@ -14,11 +15,35 @@ export const metadata = {
   description: "Your funding payment was not completed.",
 }
 
+type FundingCancelPageProps = {
+  searchParams: Promise<{ session_id?: string | string[] }>
+}
+
 // Rendered when a contributor cancels Stripe Checkout or closes the tab.
-export default async function FundingCancelPage() {
+export default async function FundingCancelPage({
+  searchParams,
+}: FundingCancelPageProps) {
   const session = await getSession()
   if (!session?.user) {
     redirect("/login?callbackURL=%2Ffunding%2Fcancel")
+  }
+
+  // Direct visits without a real, unpaid funding session are not allowed.
+  const query = await searchParams
+  const sessionId = Array.isArray(query.session_id)
+    ? query.session_id[0]
+    : query.session_id
+
+  if (!sessionId) redirect("/funding")
+
+  const status = await getFundingCheckoutStatus(sessionId)
+  if (
+    !status.exists ||
+    !status.owned ||
+    !status.isFundingSession ||
+    status.paymentStatus === "paid"
+  ) {
+    redirect("/funding")
   }
 
   return (

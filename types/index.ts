@@ -152,6 +152,14 @@ export type FundingVerificationResult = {
   message?: string
 }
 
+// Result-page guard: only a real, JWT-owned funding Checkout Session passes.
+export type FundingCheckoutStatus = {
+  exists: boolean
+  owned: boolean
+  isFundingSession: boolean
+  paymentStatus: string | null
+}
+
 export type SectionContainerProps = {
   id?: string
   children: React.ReactNode

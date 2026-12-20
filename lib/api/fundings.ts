@@ -1,7 +1,11 @@
 import { unstable_rethrow } from "next/navigation"
 
 import { authFetch } from "@/lib/server"
-import type { FundingRecord, FundingVerificationResult } from "@/types"
+import type {
+  FundingCheckoutStatus,
+  FundingRecord,
+  FundingVerificationResult,
+} from "@/types"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
@@ -36,6 +40,30 @@ export async function getFundings(): Promise<{
 export async function getFundingTotal(): Promise<number> {
   const { total } = await getFundings()
   return total
+}
+
+// Guard for the success/cancel pages: confirms the session id is real, belongs
+// to the signed-in user, and was created by our funding flow.
+export async function getFundingCheckoutStatus(
+  sessionId: string
+): Promise<FundingCheckoutStatus> {
+  const fallback: FundingCheckoutStatus = {
+    exists: false,
+    owned: false,
+    isFundingSession: false,
+    paymentStatus: null,
+  }
+
+  try {
+    const result = (await authFetch(
+      `${API_URL}/api/v1/fundings/checkout-status?session_id=${encodeURIComponent(sessionId)}`
+    )) as { success?: boolean; data?: FundingCheckoutStatus }
+
+    return result.data ?? fallback
+  } catch (error) {
+    unstable_rethrow(error)
+    return fallback
+  }
 }
 
 // Verifies a Stripe Checkout Session on the success page. The backend checks
