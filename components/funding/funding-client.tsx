@@ -27,42 +27,77 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { initiateFundingPayment } from "@/lib/action/fundings"
 import { getPrimaryPillButtonClass } from "@/lib/styles"
-
-type SampleFund = {
-  id: string
-  userName: string
-  amount: number
-  date: string
-}
-
-const SAMPLE_FUNDS: SampleFund[] = [
-  { id: "1", userName: "Ariful Islam", amount: 1500, date: "2026-12-15" },
-  { id: "2", userName: "Nusrat Jahan", amount: 500, date: "2026-12-14" },
-  { id: "3", userName: "Tanvir Ahmed", amount: 2500, date: "2026-12-12" },
-  { id: "4", userName: "Sadia Rahman", amount: 1000, date: "2026-12-10" },
-]
+import type { FundingRecord } from "@/types"
 
 const PRESET_AMOUNTS = [200, 500, 1000, 2500]
 
-export function FundingClient({ userName }: { userName: string }) {
+function formatFundingDate(value: string | null) {
+  if (!value) return "—"
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return "—"
+  return date.toLocaleDateString("en-CA")
+}
+
+type FundingClientProps = {
+  userName: string
+  fundings: FundingRecord[]
+  total: number
+}
+
+export function FundingClient({
+  userName,
+  fundings,
+  total,
+}: FundingClientProps) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [amount, setAmount] = useState("500")
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const totalAmount = SAMPLE_FUNDS.reduce((sum, item) => sum + item.amount, 0)
-
-  function handleGiveFundSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleGiveFundSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const numericAmount = Number(amount)
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      toast.error("Please enter a valid funding amount.")
+
+    if (
+      !Number.isFinite(numericAmount) ||
+      !Number.isInteger(numericAmount) ||
+      numericAmount < 10
+    ) {
+      toast.error("Please enter a valid whole amount of at least ৳ 10.")
       return
     }
 
-    toast.info(
-      `Payment gateway integration coming soon (৳ ${numericAmount.toLocaleString()}).`
-    )
-    setIsModalOpen(false)
+    setIsSubmitting(true)
+    try {
+      const result = await initiateFundingPayment(numericAmount)
+
+      if (!result.success || !result.url) {
+        toast.error(result.message || "Could not start Stripe checkout.")
+        return
+      }
+
+      // Only follow https URLs returned by our own backend.
+      let checkoutUrl: URL
+      try {
+        checkoutUrl = new URL(result.url)
+      } catch {
+        toast.error("Stripe returned an invalid checkout link.")
+        return
+      }
+      if (checkoutUrl.protocol !== "https:") {
+        toast.error("Stripe returned an unsafe checkout link.")
+        return
+      }
+
+      window.location.assign(checkoutUrl.toString())
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not start checkout."
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -104,7 +139,7 @@ export function FundingClient({ userName }: { userName: string }) {
                 Total Funds Raised
               </p>
               <p className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                ৳ {totalAmount.toLocaleString()}
+                ৳ {total.toLocaleString()}
               </p>
             </div>
             <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -120,7 +155,7 @@ export function FundingClient({ userName }: { userName: string }) {
                 Total Contributions
               </p>
               <p className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                {SAMPLE_FUNDS.length}
+                {fundings.length}
               </p>
             </div>
             <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -130,44 +165,61 @@ export function FundingClient({ userName }: { userName: string }) {
         </Card>
       </div>
 
-      {/* Funds table */}
-      <Card className="overflow-hidden border-border/75 bg-card shadow-xs">
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead className="pl-5">Contributor Name</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead className="pr-5 text-right">Funding Date</TableHead>
-              </TableRow>
-            </TableHeader>
-
-            <TableBody>
-              {SAMPLE_FUNDS.map((fund) => (
-                <TableRow key={fund.id}>
-                  <TableCell className="pl-5 font-semibold text-foreground">
-                    {fund.userName}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="outline"
-                      className="border-emerald-500/30 bg-emerald-500/10 font-semibold text-emerald-700 dark:text-emerald-300"
-                    >
-                      ৳ {fund.amount.toLocaleString()}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="pr-5 text-right text-muted-foreground">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="size-3.5 text-primary" />
-                      {fund.date}
-                    </span>
-                  </TableCell>
+      {/* Funds table — no table heading until there is something to show */}
+      {fundings.length === 0 ? (
+        <Card className="border-dashed border-border/80 bg-card/70">
+          <CardContent className="flex flex-col items-center gap-3 py-14 text-center">
+            <div className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
+              <HandCoins className="size-6" />
+            </div>
+            <h2 className="text-lg font-extrabold text-foreground">
+              No contributions yet
+            </h2>
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              No funds have been contributed so far. Use “Give Fund” above to
+              be the first to support RoktoChai.
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="overflow-hidden border-border/75 bg-card shadow-xs">
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableHead className="pl-5">Contributor Name</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead className="pr-5 text-right">Funding Date</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+              </TableHeader>
+
+              <TableBody>
+                {fundings.map((fund) => (
+                  <TableRow key={fund._id || fund.stripeSessionId}>
+                    <TableCell className="pl-5 font-semibold text-foreground">
+                      {fund.userName}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="outline"
+                        className="border-emerald-500/30 bg-emerald-500/10 font-semibold text-emerald-700 dark:text-emerald-300"
+                      >
+                        ৳ {fund.amount.toLocaleString()}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="pr-5 text-right text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar className="size-3.5 text-primary" />
+                        {formatFundingDate(fund.paidAt ?? fund.createdAt)}
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Give Fund modal */}
       <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
@@ -180,7 +232,8 @@ export function FundingClient({ userName }: { userName: string }) {
             <AlertDialogDescription>
               Contributing as{" "}
               <span className="font-semibold text-foreground">{userName}</span>.
-              Choose a preset or enter a custom amount in BDT.
+              Choose a preset or enter a custom amount in BDT. You will be
+              redirected to Stripe to complete the payment.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -194,6 +247,7 @@ export function FundingClient({ userName }: { userName: string }) {
                   variant={Number(amount) === preset ? "default" : "outline"}
                   onClick={() => setAmount(String(preset))}
                   className="cursor-pointer rounded-full"
+                  disabled={isSubmitting}
                 >
                   ৳ {preset.toLocaleString()}
                 </Button>
@@ -206,20 +260,24 @@ export function FundingClient({ userName }: { userName: string }) {
                 id="fund-amount"
                 type="number"
                 min={10}
-                step={10}
+                step={1}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
+                disabled={isSubmitting}
                 required
               />
             </div>
 
             <AlertDialogFooter>
-              <AlertDialogCancel type="button">Cancel</AlertDialogCancel>
+              <AlertDialogCancel type="button" disabled={isSubmitting}>
+                Cancel
+              </AlertDialogCancel>
               <AlertDialogAction
                 type="submit"
+                disabled={isSubmitting}
                 className={getPrimaryPillButtonClass("default")}
               >
-                Proceed to Pay
+                {isSubmitting ? "Redirecting to Stripe…" : "Proceed to Pay"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </form>

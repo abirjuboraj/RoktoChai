@@ -177,13 +177,39 @@ Stripe Checkout with verification on the success page (no webhook in the first p
   unrelated components, 0 errors). No UI changed yet.
 - Awaiting review before Step 8 (funding page + give-fund form).
 
-### Step 8 — Client funding page & form ⏳
+### Step 8 — Client funding page & form ✅
 
-_Pending._
+- `app/(public)/funding/page.tsx`: server component now loads real data with
+  `getFundings()` and passes `{ fundings, total }` to the client (still guarded
+  by `requireDashboardUser("/funding")`).
+- `components/funding/funding-client.tsx`: removed `SAMPLE_FUNDS`; table now shows
+  verified records (name, ৳ amount, `paidAt`/`createdAt` date) with an empty state.
+  Summary strip uses the server's aggregated total. The Give Fund modal calls
+  `initiateFundingPayment(amount)` and redirects to the returned Stripe Checkout
+  URL via `window.location.assign`, after validating it is an `https:` URL.
+  Added submitting state and error toasts.
+- Verified: `npm run typecheck` ✅, `npm run lint` ✅ (4 pre-existing warnings),
+  `npm run build` ✅ (`/funding` remains dynamic).
+- Awaiting review before Step 9 (success/cancel/loading pages).
 
-### Step 9 — Client success & cancel pages ⏳
+### Step 9 — Client success & cancel pages ✅
 
-_Pending._
+- User update: when there are no fundings, `funding-client.tsx` now hides the
+  table entirely (no column headings) and shows a centered "No contributions
+  yet" card with a short explanation.
+- New `app/(public)/funding/success/page.tsx`: awaits `searchParams`, requires a
+  session, calls `verifyStripeSession(session_id)`, and renders a verified
+  receipt (contributor, ৳ amount, transaction id, paid date) or a
+  "Payment not confirmed" state. Uses `<Link>` with the shared pill-button
+  classes — this project's shadcn Button has no `asChild`.
+- New `app/(public)/funding/cancel/page.tsx`: signed-in-only, confirms no charge
+  was made and links back to `/funding`.
+- New shared `components/funding/funding-result-skeleton.tsx` plus dedicated
+  `loading.tsx` files under both `success/` and `cancel/` so the parent table
+  skeleton isn't shown on those routes.
+- Verified: `npm run typecheck` ✅, `npm run lint` ✅ (4 pre-existing warnings),
+  `npm run build` ✅ — `/funding/success` and `/funding/cancel` are dynamic.
+- Awaiting review before Step 10 (end-to-end Stripe test-mode run).
 
 ### Step 10 — End-to-end test (Stripe test mode) ⏳
 
