@@ -64,10 +64,10 @@ export default async function FundingCancelPage({
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             Funding cancelled
           </h1>
-          <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
+          {/* <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
             You were not charged. You can give a fund any time from the funding
             page.
-          </p>
+          </p> */}
         </div>
 
         <Card className="border-border/75 bg-card text-left shadow-xs">

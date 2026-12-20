@@ -277,7 +277,7 @@ export function FundingClient({
                 disabled={isSubmitting}
                 className={getPrimaryPillButtonClass("default")}
               >
-                {isSubmitting ? "Redirecting to Stripe…" : "Proceed to Pay"}
+                {isSubmitting ? "Redirecting to Stripe…" : "Proceed to Donate"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </form>
