@@ -4,53 +4,16 @@ import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import type { DonationRequest } from "@/types"
+import type { DashboardChartData } from "@/types"
 
 type Period = "daily" | "weekly" | "monthly"
 
-function getBuckets(requests: DonationRequest[], period: Period) {
-  const counts = new Map<string, number>()
-
-  for (const req of requests) {
-    const date = new Date(req.createdAt)
-    if (Number.isNaN(date.getTime())) continue
-
-    let label = ""
-    if (period === "daily") {
-      label = date.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      })
-    } else if (period === "weekly") {
-      const start = new Date(date)
-      start.setDate(date.getDate() - date.getDay())
-      label = `Wk ${start.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      })}`
-    } else {
-      label = date.toLocaleDateString("en-US", {
-        month: "short",
-        year: "2-digit",
-      })
-    }
-
-    counts.set(label, (counts.get(label) ?? 0) + 1)
-  }
-
-  return Array.from(counts.entries())
-    .slice(-7)
-    .map(([label, count]) => ({ label, count }))
-}
-
-export function AdminChartsClient({
-  requests,
-}: {
-  requests: DonationRequest[]
-}) {
+// Buckets are precomputed by the backend, so the client never receives the
+// full donation-request collection just to draw seven bars.
+export function AdminChartsClient({ charts }: { charts: DashboardChartData }) {
   const [period, setPeriod] = useState<Period>("daily")
-  const buckets = getBuckets(requests, period)
-  const maxCount = Math.max(1, ...buckets.map((b) => b.count))
+  const buckets = charts[period]
+  const maxCount = Math.max(1, ...buckets.map((bucket) => bucket.count))
 
   return (
     <Card className="border-border/75 bg-card shadow-xs">

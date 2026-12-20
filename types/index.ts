@@ -152,6 +152,33 @@ export type FundingVerificationResult = {
   message?: string
 }
 
+export type DashboardChartBucket = {
+  label: string
+  count: number
+}
+
+export type DashboardChartData = {
+  daily: DashboardChartBucket[]
+  weekly: DashboardChartBucket[]
+  monthly: DashboardChartBucket[]
+}
+
+export type DashboardStatusCounts = {
+  pending: number
+  inProgress: number
+  done: number
+  cancelled: number
+}
+
+// One compact payload for the admin/volunteer dashboard home.
+export type DashboardOverview = {
+  totalDonors: number
+  totalFunding: number
+  totalRequests: number
+  statusCounts: DashboardStatusCounts
+  charts: DashboardChartData
+}
+
 // Result-page guard: only a real, JWT-owned funding Checkout Session passes.
 export type FundingCheckoutStatus = {
   exists: boolean

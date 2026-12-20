@@ -3,9 +3,7 @@ import { ArrowRight, Droplets, HandCoins, Users } from "lucide-react"
 
 import { AdminChartsClient } from "@/components/dashboard/admin/admin-charts-client"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { getAllDonationRequests } from "@/lib/api/donation-requests"
-import { getFundingTotal } from "@/lib/api/fundings"
-import { getAllUsers } from "@/lib/api/users"
+import { getDashboardOverview } from "@/lib/api/stats"
 import { getPrimaryPillButtonClass } from "@/lib/styles"
 
 function getGreeting() {
@@ -17,35 +15,23 @@ function getGreeting() {
 
 // Server Component for the admin dashboard home view.
 export async function AdminHomeView({ userName }: { userName: string }) {
-  const [users, requests, totalFunding] = await Promise.all([
-    getAllUsers(),
-    getAllDonationRequests(),
-    getFundingTotal(),
-  ])
-
+  const overview = await getDashboardOverview()
   const firstName = userName.trim().split(/\s+/)[0] || userName
-
-  const statusCounts = {
-    pending: requests.filter((r) => r.donationStatus === "pending").length,
-    inprogress: requests.filter((r) => r.donationStatus === "inProgress").length,
-    done: requests.filter((r) => r.donationStatus === "done").length,
-    cancelled: requests.filter((r) => r.donationStatus === "cancelled").length,
-  }
 
   const statCards = [
     {
       title: "Total Users (Donors)",
-      value: users.length.toLocaleString(),
+      value: overview.totalDonors.toLocaleString(),
       icon: Users,
     },
     {
       title: "Total Funding",
-      value: `৳ ${totalFunding.toLocaleString()}`,
+      value: `৳ ${overview.totalFunding.toLocaleString()}`,
       icon: HandCoins,
     },
     {
       title: "Total Blood Requests",
-      value: requests.length.toLocaleString(),
+      value: overview.totalRequests.toLocaleString(),
       icon: Droplets,
     },
   ]
@@ -109,7 +95,7 @@ export async function AdminHomeView({ userName }: { userName: string }) {
       {/* Charts & Status Breakdown */}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <AdminChartsClient requests={requests} />
+          <AdminChartsClient charts={overview.charts} />
         </div>
 
         <Card className="border-border/75 bg-card shadow-xs">
@@ -120,10 +106,10 @@ export async function AdminHomeView({ userName }: { userName: string }) {
           </CardHeader>
           <CardContent className="space-y-3">
             {[
-              { label: "Pending", count: statusCounts.pending },
-              { label: "In Progress", count: statusCounts.inprogress },
-              { label: "Done", count: statusCounts.done },
-              { label: "Cancelled", count: statusCounts.cancelled },
+              { label: "Pending", count: overview.statusCounts.pending },
+              { label: "In Progress", count: overview.statusCounts.inProgress },
+              { label: "Done", count: overview.statusCounts.done },
+              { label: "Cancelled", count: overview.statusCounts.cancelled },
             ].map((item) => (
               <div
                 key={item.label}

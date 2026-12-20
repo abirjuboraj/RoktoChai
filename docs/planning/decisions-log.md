@@ -34,3 +34,4 @@ Only decisions that have been discussed and approved are recorded here.
 | 26 | Payment currency | BDT (৳) | `unit_amount` = ৳ × 100 (paisa); UI and stored `amount` stay in major BDT units. |
 | 27 | Funding access | Any signed-in user | Blocked users may give funds too; `verifyActive` applies only to donation-request creation. |
 | 28 | Result page access | Guard with Stripe session id | Success/cancel URLs carry `{CHECKOUT_SESSION_ID}`; pages require a real, JWT-owned funding session with the correct payment status, otherwise redirect to `/funding`. |
+| 29 | Dashboard home performance | One aggregated stats request | `GET /api/v1/stats/overview` uses a MongoDB `$facet` aggregation for status counts and chart buckets; home views no longer fetch full user/request collections or compute buckets in the browser. |

@@ -66,6 +66,7 @@ the previously open "id vs email" decision.
 | Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
 | GET | `/` | admin/volunteer | Returns `{ totalDonors, totalFunding, totalRequests }` |
+| GET | `/overview` | admin/volunteer | Single aggregated payload for the dashboard home: the three totals, `statusCounts`, and `charts` (daily/weekly/monthly buckets) |
 
 ## Funding — `/api/v1/fundings`
 
