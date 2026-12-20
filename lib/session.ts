@@ -14,7 +14,10 @@ export async function requireDashboardUser(
   const session = await getSession()
 
   if (!session?.user) {
-    redirect(`/login?callbackURL=${encodeURIComponent(callbackURL)}`)
+    // `reason` lets the login page explain why the user was sent there.
+    redirect(
+      `/login?reason=login-required&callbackURL=${encodeURIComponent(callbackURL)}`
+    )
   }
 
   const sessionUser = session.user as {

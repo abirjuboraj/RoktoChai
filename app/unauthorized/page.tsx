@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowLeft, LayoutDashboard, ShieldAlert } from "lucide-react"
 
 import { Navbar } from "@/components/navbar"
+import { RouteNoticeToast } from "@/components/shared/route-notice-toast"
 import {
   Card,
   CardContent,
@@ -20,6 +21,11 @@ export default function UnauthorizedPage() {
   return (
     <div className="flex min-h-svh flex-col bg-background">
       <Navbar />
+      <RouteNoticeToast
+        type="error"
+        title="Access denied"
+        description="You do not have permission to view that page."
+      />
 
       <main className="relative flex flex-1 items-center justify-center overflow-hidden px-5 py-16">
         <div

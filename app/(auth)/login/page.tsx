@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Suspense, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react"
 import { toast } from "sonner"
 
@@ -35,6 +35,17 @@ function LoginForm() {
     rawCallback.startsWith("/") && !rawCallback.startsWith("//")
       ? rawCallback
       : "/dashboard"
+
+  const reason = searchParams.get("reason")
+
+  useEffect(() => {
+    if (reason === "auth-required") {
+      toast.warning("Account login required", {
+        id: "auth-required",
+        description: "Please sign in to access that page.",
+      })
+    }
+  }, [reason])
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
