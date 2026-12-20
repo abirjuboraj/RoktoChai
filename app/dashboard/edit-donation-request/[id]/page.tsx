@@ -26,5 +26,5 @@ export default async function EditDonationRequestPage({
     redirect("/unauthorized")
   }
 
-  return <EditRequestClient request={request} />
+  return <EditRequestClient request={request} userRole={user.role} />
 }

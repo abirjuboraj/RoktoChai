@@ -4,9 +4,15 @@ import { useRouter } from "next/navigation"
 
 import { DonationRequestForm } from "@/components/dashboard/shared/donation-request-form"
 import { updateDonationRequest } from "@/lib/action/donation-requests"
-import type { DonationRequest } from "@/types"
+import type { DonationRequest, UserRole } from "@/types"
 
-export function EditRequestClient({ request }: { request: DonationRequest }) {
+export function EditRequestClient({
+  request,
+  userRole,
+}: {
+  request: DonationRequest
+  userRole: UserRole
+}) {
   const router = useRouter()
   const isPending = request.donationStatus === "pending"
 
@@ -45,7 +51,11 @@ export function EditRequestClient({ request }: { request: DonationRequest }) {
       onSubmitValues={async (values) => {
         const result = await updateDonationRequest(request._id, values)
         if (result.success) {
-          router.push("/dashboard/my-donation-requests")
+          router.push(
+            userRole === "admin"
+              ? "/dashboard/all-blood-donation-request"
+              : "/dashboard/my-donation-requests"
+          )
           router.refresh()
         }
         return result
