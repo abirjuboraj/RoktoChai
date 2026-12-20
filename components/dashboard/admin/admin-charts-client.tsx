@@ -1,6 +1,15 @@
 "use client"
 
 import { useState } from "react"
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -8,12 +17,13 @@ import type { DashboardChartData } from "@/types"
 
 type Period = "daily" | "weekly" | "monthly"
 
-// Buckets are precomputed by the backend, so the client never receives the
-// full donation-request collection just to draw seven bars.
-export function AdminChartsClient({ charts }: { charts: DashboardChartData }) {
+export function AdminChartsClient({
+  charts,
+}: {
+  charts: DashboardChartData
+}) {
   const [period, setPeriod] = useState<Period>("daily")
   const buckets = charts[period]
-  const maxCount = Math.max(1, ...buckets.map((bucket) => bucket.count))
 
   return (
     <Card className="border-border/75 bg-card shadow-xs">
@@ -24,10 +34,10 @@ export function AdminChartsClient({ charts }: { charts: DashboardChartData }) {
           </CardTitle>
           <p className="text-xs text-muted-foreground">
             {period === "daily"
-              ? "Recent daily request volume"
+              ? "Recent daily request trend"
               : period === "weekly"
-                ? "Weekly request volume"
-                : "Monthly request volume"}
+                ? "Weekly request trend"
+                : "Monthly request trend"}
           </p>
         </div>
 
@@ -49,36 +59,75 @@ export function AdminChartsClient({ charts }: { charts: DashboardChartData }) {
 
       <CardContent>
         {buckets.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">
+          <p className="py-12 text-center text-sm text-muted-foreground">
             No donation request data available yet.
           </p>
         ) : (
-          <div className="flex h-48 items-end gap-3 pt-4">
-            {buckets.map((bucket) => {
-              const heightPercent = Math.max(
-                12,
-                Math.round((bucket.count / maxCount) * 100)
-              )
-              return (
-                <div
-                  key={bucket.label}
-                  className="flex flex-1 flex-col items-center gap-2"
-                >
-                  <span className="text-xs font-bold text-foreground">
-                    {bucket.count}
-                  </span>
-                  <div className="flex h-32 w-full items-end justify-center rounded-lg bg-muted/40 p-1">
-                    <div
-                      className="w-full max-w-10 rounded-md bg-primary transition-all"
-                      style={{ height: `${heightPercent}%` }}
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={buckets}
+                margin={{ top: 10, right: 12, left: -20, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient
+                    id="requestActivityGradient"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="5%"
+                      stopColor="var(--primary)"
+                      stopOpacity={0.35}
                     />
-                  </div>
-                  <span className="truncate text-[11px] font-medium text-muted-foreground">
-                    {bucket.label}
-                  </span>
-                </div>
-              )
-            })}
+                    <stop
+                      offset="95%"
+                      stopColor="var(--primary)"
+                      stopOpacity={0.02}
+                    />
+                  </linearGradient>
+                </defs>
+
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="var(--border)"
+                />
+                <XAxis
+                  dataKey="label"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "var(--popover)",
+                    borderColor: "var(--border)",
+                    borderRadius: "12px",
+                    fontSize: "12px",
+                    color: "var(--popover-foreground)",
+                  }}
+                  formatter={(value) => [`${value} requests`, "Volume"]}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="count"
+                  stroke="var(--primary)"
+                  strokeWidth={2.5}
+                  fillOpacity={1}
+                  fill="url(#requestActivityGradient)"
+                  activeDot={{ r: 5, fill: "var(--primary)" }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         )}
       </CardContent>
