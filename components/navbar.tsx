@@ -9,6 +9,7 @@ import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from "lucide-react"
 
 import { Logo } from "@/components/shared/logo"
 import { ThemeToggle } from "@/components/shared/theme-toggle"
+import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { signOut, useSession } from "@/lib/auth-client"
 import { NAV_LINKS_AFTER_LOGIN, NAV_LINKS_BEFORE_LOGIN } from "@/lib/navigation"
@@ -90,16 +91,22 @@ function UserMenu({
             getInitials(user.name)
           )}
         </span>
-        <span className="hidden max-w-24 truncate text-sm font-semibold lg:block">
-          {user.name.split(" ")[0]}
-        </span>
+
         <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
         <span className="sr-only">Open account menu</span>
       </summary>
 
       <div className="absolute top-[calc(100%+0.75rem)] right-0 z-50 w-60 origin-top-right animate-in rounded-2xl border border-border/70 bg-popover p-2 text-popover-foreground shadow-xl shadow-foreground/5 fade-in slide-in-from-top-2">
         <div className="border-b border-border/60 px-3 py-2.5">
-          <p className="truncate text-sm font-semibold">{user.name}</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-sm font-semibold">{user.name}</p>
+            <Badge
+              variant="outline"
+              className="shrink-0 px-1.5 py-0 text-[10px] font-semibold capitalize"
+            >
+              {user.role}
+            </Badge>
+          </div>
           <p className="truncate text-xs text-muted-foreground">{user.email}</p>
         </div>
         <div className="pt-1.5">
@@ -137,12 +144,12 @@ export function Navbar({ user, onLogout }: NavbarProps) {
       ? user
       : sessionUser
         ? {
-            name: sessionUser.name,
-            email: sessionUser.email,
-            image: sessionUser.image ?? null,
-            role: ((sessionUser as { role?: UserRole }).role ??
-              "donor") as UserRole,
-          }
+          name: sessionUser.name,
+          email: sessionUser.email,
+          image: sessionUser.image ?? null,
+          role: ((sessionUser as { role?: UserRole }).role ??
+            "donor") as UserRole,
+        }
         : null
 
   async function handleLogout() {
@@ -230,7 +237,62 @@ export function Navbar({ user, onLogout }: NavbarProps) {
           />
           <div className="mt-3 border-t border-border/60 pt-3">
             {currentUser ? (
-              <UserMenu user={currentUser} onLogout={handleLogout} />
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 rounded-xl bg-muted/40 px-3 py-2.5">
+                  <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/15 text-xs font-bold text-primary">
+                    {currentUser.image ? (
+                      <Image
+                        src={currentUser.image}
+                        alt={currentUser.name}
+                        width={36}
+                        height={36}
+                        unoptimized
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      currentUser.name.slice(0, 2).toUpperCase()
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {currentUser.name}
+                      </p>
+                      <Badge
+                        variant="outline"
+                        className="shrink-0 px-1.5 py-0 text-[10px] font-semibold capitalize"
+                      >
+                        {currentUser.role}
+                      </Badge>
+                    </div>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {currentUser.email}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary"
+                  >
+                    <LayoutDashboard className="size-4 text-primary" />
+                    Dashboard
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false)
+                      void handleLogout()
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                  >
+                    <LogOut className="size-4" />
+                    Logout
+                  </button>
+                </div>
+              </div>
             ) : (
               <div className="flex flex-col gap-2">
                 <Link
