@@ -37,13 +37,14 @@ const QUICK_PROMPTS = [
   "How should I prepare before donating?",
   "What happens during the donation process?",
   "What aftercare should I follow?",
+  "Where can I find the FAQs?",
 ]
 
 const INITIAL_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Hi! I'm the RoktoChai Blood Donation Assistant. Ask me anything about donor eligibility, preparation, the donation process, or aftercare.",
+    "Hi! I'm the RoktoChai Blood Donation Assistant. Ask me about donor eligibility, using the site, donating, or funding — or browse the FAQs link in the footer for more answers.",
 }
 
 function getChatStorageKey(userId: string | null): string {
@@ -121,6 +122,9 @@ function clearStoredChat(key: string): void {
 // RoktoChai guidance instead of a technical error message.
 function getOfflineReply(message: string): string {
   const text = message.toLowerCase()
+  if (/faq|frequently asked|help center/.test(text)) {
+    return "You can find the FAQs by clicking the **FAQs** link in the footer of any page. It covers registration, donating, donation requests, donor search, funding and roles — or ask me here."
+  }
   if (/fund|money|payment|stripe|contribute/.test(text)) {
     return "To give funds on RoktoChai, log in, click **Funding** in the navbar, then click **Give Fund** and complete the payment through Stripe Checkout."
   }
@@ -133,7 +137,7 @@ function getOfflineReply(message: string): string {
   if (/request|blood|donat/.test(text)) {
     return "Click **Donation Requests** in the navbar to browse pending requests, or use **Create Donation Request** in the dashboard to post one."
   }
-  return "I'm the RoktoChai assistant. I can help with registration, blood donation requests, donor search, donating, funding, and donation guidance — try asking in your own words."
+  return "I don't have a specific answer for that, but I can help with registration, blood donation requests, donor search, donating, funding, and donation guidance. For more questions, visit the **FAQs** link in the footer or use **Contact Us** on the home page."
 }
 
 export function BloodChatbot() {
@@ -151,8 +155,16 @@ export function BloodChatbot() {
   const loadedStorageKeyRef = useRef<string | null>(null)
   const requestIdRef = useRef(0)
   const abortRef = useRef<AbortController | null>(null)
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const busy = isLoading || isStreaming
+
+  function clearWatchdog() {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current)
+      timeoutRef.current = null
+    }
+  }
 
   // Load the conversation for the current account once the session resolves.
   // Switching accounts loads that account's own history; logging out deletes
@@ -171,6 +183,10 @@ export function BloodChatbot() {
     ) {
       abortRef.current?.abort()
       abortRef.current = null
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current)
+        timeoutRef.current = null
+      }
       requestIdRef.current += 1
       clearStoredChat(getChatStorageKey(previousUserId))
       clearStoredChat(GUEST_STORAGE_KEY)
@@ -198,6 +214,7 @@ export function BloodChatbot() {
   }, [messages, isLoading, isOpen])
 
   function handleClearHistory() {
+    clearWatchdog()
     abortRef.current?.abort()
     abortRef.current = null
     requestIdRef.current += 1
@@ -208,6 +225,7 @@ export function BloodChatbot() {
   }
 
   function handleCancel() {
+    clearWatchdog()
     abortRef.current?.abort()
     abortRef.current = null
     requestIdRef.current += 1
@@ -249,6 +267,26 @@ export function BloodChatbot() {
     const controller = new AbortController()
     abortRef.current = controller
 
+    // Never leave the typing indicator up forever: if the backend or the
+    // network stalls, stop and answer from the built-in RoktoChai knowledge.
+    timeoutRef.current = setTimeout(() => {
+      if (requestId !== requestIdRef.current) return
+      abortRef.current?.abort()
+      abortRef.current = null
+      timeoutRef.current = null
+      requestIdRef.current += 1
+      setIsLoading(false)
+      setIsStreaming(false)
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: newMessageId("fallback"),
+          role: "assistant",
+          content: getOfflineReply(trimmed),
+        },
+      ])
+    }, 20_000)
+
     setMessages((prev) => [...prev, userMsg])
     setInput("")
     setIsLoading(true)
@@ -271,6 +309,7 @@ export function BloodChatbot() {
       }
 
       if (requestId !== requestIdRef.current) return
+      clearWatchdog()
 
       const fullReply =
         data.reply ??
@@ -278,6 +317,7 @@ export function BloodChatbot() {
         (res.ok
           ? getOfflineReply(trimmed)
           : data.message ?? getOfflineReply(trimmed))
+      const replyText = fullReply.trim() ? fullReply : getOfflineReply(trimmed)
 
       // Stream the reply word-by-word for a real-time AI feel.
       setIsLoading(false)
@@ -287,7 +327,7 @@ export function BloodChatbot() {
         { id: assistantId, role: "assistant", content: "" },
       ])
 
-      const words = fullReply.split(" ")
+      const words = replyText.split(" ")
       for (let i = 0; i < words.length; i++) {
         await new Promise((resolve) => setTimeout(resolve, 25))
         if (requestId !== requestIdRef.current) return
@@ -309,6 +349,7 @@ export function BloodChatbot() {
         },
       ])
     } finally {
+      if (requestId === requestIdRef.current) clearWatchdog()
       if (abortRef.current === controller) abortRef.current = null
       if (requestId === requestIdRef.current) {
         setIsLoading(false)

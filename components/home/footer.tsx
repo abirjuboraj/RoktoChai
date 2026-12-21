@@ -8,6 +8,7 @@ const QUICK_LINKS = [
   { label: "Donation Requests", href: "/donation-requests" },
   { label: "Search Donors", href: "/search" },
   { label: "Funding", href: "/funding" },
+  { label: "FAQs", href: "/faqs" },
 ]
 
 const ACCOUNT_LINKS = [
