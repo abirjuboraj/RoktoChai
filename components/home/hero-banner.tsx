@@ -48,11 +48,11 @@ export function HeroBanner() {
         />
       </svg>
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-4 sm:px-8 sm:py-8 lg:grid-cols-12 lg:gap-4 lg:py-0">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 py-6 sm:px-8 sm:py-8 md:grid-cols-12 md:gap-4 md:py-6 lg:py-2">
         {/* Left content area */}
-        <div className="space-y-7 lg:col-span-5">
+        <div className="space-y-5 md:col-span-6 md:space-y-5 lg:col-span-5 lg:space-y-7">
           {/* Eyebrow pill */}
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-rose-500/25 bg-rose-950/50 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.18em] text-rose-200 uppercase backdrop-blur-sm">
+          <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/25 bg-rose-950/50 px-3 py-1 text-[10px] font-bold tracking-[0.16em] text-rose-200 uppercase backdrop-blur-sm lg:gap-2.5 lg:px-3.5 lg:py-1.5 lg:text-[11px] lg:tracking-[0.18em]">
             <span className="size-2 rounded-full bg-rose-500" />
             <span>24/7 Community Blood Network</span>
             <svg
@@ -72,7 +72,7 @@ export function HeroBanner() {
           </div>
 
           {/* Main heading */}
-          <h1 className="text-4xl leading-[1.08] font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
+          <h1 className="text-3xl leading-[1.08] font-extrabold tracking-tight text-white sm:text-4xl md:text-[2.25rem] lg:text-[3.5rem]">
             A single donation
             <br />
             can save up to
@@ -96,28 +96,28 @@ export function HeroBanner() {
           </h1>
 
           {/* Supporting paragraph */}
-          <p className="max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
+          <p className="max-w-xl text-sm leading-relaxed text-white/75 md:text-[15px] lg:text-lg">
             RoktoChai connects voluntary blood donors with patients and families
             across all 64 districts of Bangladesh—making urgent donation
             requests faster, safer, and easier to answer.
           </p>
 
           {/* Two CTA buttons */}
-          <div className="flex flex-wrap items-center gap-3.5 pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-1 lg:gap-3.5">
             <Link
               href="/register"
-              className="inline-flex h-12 items-center gap-2.5 rounded-full bg-linear-to-r from-rose-600 to-red-500 px-6 text-sm font-semibold text-white shadow-lg shadow-rose-600/30 transition hover:brightness-110"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-linear-to-r from-rose-600 to-red-500 px-5 text-xs font-semibold text-white shadow-lg shadow-rose-600/30 transition hover:brightness-110 lg:h-12 lg:gap-2.5 lg:px-6 lg:text-sm"
             >
-              <Heart className="size-4" />
+              <Heart className="size-3.5 lg:size-4" />
               Join as a Donor
-              <ArrowRight className="size-4" />
+              <ArrowRight className="size-3.5 lg:size-4" />
             </Link>
 
             <Link
               href="/search"
-              className="inline-flex h-12 items-center gap-2.5 rounded-full border border-white/20 bg-white/[0.04] px-6 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-white/35 hover:bg-white/[0.08]"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-5 text-xs font-semibold text-white backdrop-blur-sm transition hover:border-white/35 hover:bg-white/[0.08] lg:h-12 lg:gap-2.5 lg:px-6 lg:text-sm"
             >
-              <Search className="size-4 text-rose-400" />
+              <Search className="size-3.5 text-rose-400 lg:size-4" />
               Search Donors
             </Link>
           </div>
@@ -139,7 +139,7 @@ export function HeroBanner() {
                 >
                   <Icon className="mt-0.5 size-4 shrink-0 text-rose-400" />
                   <div>
-                    <dt className="text-sm font-bold text-white">
+                    <dt className="whitespace-nowrap text-xs font-bold text-white lg:text-sm">
                       {stat.value}
                     </dt>
                     <dd className="text-xs text-white/60">{stat.label}</dd>
@@ -151,7 +151,7 @@ export function HeroBanner() {
         </div>
 
         {/* Right visual area */}
-        <div className="lg:col-span-7">
+        <div className="md:col-span-6 lg:col-span-7">
           <HeroIllustration />
         </div>
       </div>

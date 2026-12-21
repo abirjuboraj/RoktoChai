@@ -6,7 +6,7 @@ import Image from "next/image"
 // blend mode is needed for the dark banner.
 export function HeroIllustration() {
   return (
-    <div className="relative mx-auto w-full max-w-[680px] lg:ml-[-80px] lg:w-[880px] lg:max-w-none xl:ml-[-120px] xl:w-[960px]">
+    <div className="relative mx-auto w-full max-w-[440px] sm:max-w-[520px] md:ml-[-60px] md:w-[520px] md:max-w-none lg:ml-[-120px] lg:w-[920px] xl:ml-[-160px] xl:w-[1000px]">
       <Image
         src="/images/hero-donation.webp"
         alt="A glowing blood drop with a donor and recipient, with the Bangladesh map behind it"
