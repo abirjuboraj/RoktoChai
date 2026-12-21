@@ -3,19 +3,21 @@
 import { useEffect, useRef, useState } from "react"
 import {
   Bot,
-  Loader2,
   MessageCircleHeart,
   Send,
   ShieldAlert,
   Sparkles,
+  Trash2,
   X,
 } from "lucide-react"
+import ReactMarkdown from "react-markdown"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
+const CHAT_STORAGE_KEY = "roktochai_chat_history"
 
 type ChatMessage = {
   id: string
@@ -44,6 +46,38 @@ export function BloodChatbot() {
   const [isLoading, setIsLoading] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
 
+  // Load saved conversation history from localStorage on mount.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(CHAT_STORAGE_KEY)
+      if (!saved) return
+      const parsed = JSON.parse(saved) as ChatMessage[]
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        setMessages(parsed)
+      }
+    } catch {
+      // Ignore malformed storage data.
+    }
+  }, [])
+
+  // Persist conversation history whenever messages change.
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages))
+    } catch {
+      // Ignore storage quota errors.
+    }
+  }, [messages])
+
+  function handleClearHistory() {
+    setMessages([INITIAL_MESSAGE])
+    try {
+      localStorage.removeItem(CHAT_STORAGE_KEY)
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
@@ -60,15 +94,21 @@ export function BloodChatbot() {
       content: trimmed,
     }
 
+    const history = messages
+      .filter((m) => m.id !== "welcome" && m.content.trim().length > 0)
+      .map((m) => ({ role: m.role, content: m.content }))
+
     setMessages((prev) => [...prev, userMsg])
     setInput("")
     setIsLoading(true)
+
+    const assistantId = `assistant-${Date.now()}`
 
     try {
       const res = await fetch(`${API_URL}/api/v1/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmed }),
+        body: JSON.stringify({ message: trimmed, history }),
       })
 
       const data = (await res.json()) as {
@@ -78,7 +118,7 @@ export function BloodChatbot() {
         message?: string
       }
 
-      const reply =
+      const fullReply =
         data.reply ??
         data.data?.reply ??
         (res.ok
@@ -86,19 +126,28 @@ export function BloodChatbot() {
           : data.message ??
             "The AI assistant is currently unavailable. Please try again shortly.")
 
+      // Stream the reply word-by-word for a real-time AI feel.
+      setIsLoading(false)
       setMessages((prev) => [
         ...prev,
-        {
-          id: `assistant-${Date.now()}`,
-          role: "assistant",
-          content: reply,
-        },
+        { id: assistantId, role: "assistant", content: "" },
       ])
+
+      const words = fullReply.split(" ")
+      for (let i = 0; i < words.length; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 25))
+        const partial = words.slice(0, i + 1).join(" ")
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId ? { ...m, content: partial } : m
+          )
+        )
+      }
     } catch {
       setMessages((prev) => [
         ...prev,
         {
-          id: `assistant-${Date.now()}`,
+          id: assistantId,
           role: "assistant",
           content:
             "Unable to reach the assistant right now. Please check your connection or try again in a moment.",
@@ -140,14 +189,27 @@ export function BloodChatbot() {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close assistant"
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
-            >
-              <X className="size-4" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              {messages.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={handleClearHistory}
+                  aria-label="Clear chat history"
+                  title="Clear chat history"
+                  className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close assistant"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
           </div>
 
           {/* Messages */}
@@ -171,7 +233,13 @@ export function BloodChatbot() {
                       : "rounded-bl-sm border border-border/70 bg-muted/50 text-foreground"
                   )}
                 >
-                  {msg.content}
+                  {msg.role === "assistant" ? (
+                    <div className="space-y-2 [&_li]:ml-4 [&_li]:list-disc [&_ol]:space-y-1 [&_p]:leading-relaxed [&_strong]:font-semibold [&_ul]:space-y-1">
+                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    </div>
+                  ) : (
+                    msg.content
+                  )}
                 </div>
               </div>
             ))}
@@ -199,9 +267,13 @@ export function BloodChatbot() {
 
             {isLoading ? (
               <div className="flex justify-start">
-                <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-border/70 bg-muted/50 px-3.5 py-2.5 text-xs text-muted-foreground">
-                  <Loader2 className="size-3.5 animate-spin text-primary" />
-                  Thinking...
+                <div
+                  aria-label="Assistant is typing"
+                  className="inline-flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-border/70 bg-muted/50 px-4 py-3"
+                >
+                  <span className="size-1.5 animate-bounce rounded-full bg-primary/70 [animation-delay:-0.3s]" />
+                  <span className="size-1.5 animate-bounce rounded-full bg-primary/70 [animation-delay:-0.15s]" />
+                  <span className="size-1.5 animate-bounce rounded-full bg-primary/70" />
                 </div>
               </div>
             ) : null}
