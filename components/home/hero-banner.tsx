@@ -48,7 +48,7 @@ export function HeroBanner() {
         />
       </svg>
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-12 lg:gap-4 lg:py-24">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-4 sm:px-8 sm:py-8 lg:grid-cols-12 lg:gap-4 lg:py-0">
         {/* Left content area */}
         <div className="space-y-7 lg:col-span-5">
           {/* Eyebrow pill */}
