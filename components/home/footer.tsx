@@ -104,9 +104,9 @@ export function Footer() {
       />
 
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:grid-cols-4">
           {/* Brand & Socials */}
-          <div className="space-y-4 sm:col-span-2 lg:col-span-1">
+          <div className="col-span-2 space-y-4 sm:col-span-3 lg:col-span-1">
             <Logo />
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
               Connecting voluntary blood donors with patients across Bangladesh
@@ -170,7 +170,7 @@ export function Footer() {
           </div>
 
           {/* Emergency Support */}
-          <div className="space-y-3">
+          <div className="col-span-2 space-y-3 sm:col-span-1">
             <h3 className="text-xs font-bold tracking-[0.16em] text-foreground uppercase">
               Emergency Support
             </h3>

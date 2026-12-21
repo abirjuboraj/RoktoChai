@@ -76,7 +76,7 @@ export function FeaturedSection() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex shrink-0 flex-wrap items-center gap-3 sm:flex-nowrap">
             <Link
               href="/donation-requests"
               className={buttonVariants({

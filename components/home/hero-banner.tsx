@@ -122,8 +122,8 @@ export function HeroBanner() {
             </Link>
           </div>
 
-          {/* Bottom 3 statistics */}
-          <dl className="grid grid-cols-1 gap-4 border-t border-white/10 pt-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-white/10">
+          {/* Bottom 3 statistics (hidden on mobile, shown on tablet & desktop) */}
+          <dl className="hidden grid-cols-1 gap-4 border-t border-white/10 pt-6 sm:grid sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-white/10">
             {STATS.map((stat, idx) => {
               const Icon = stat.icon
               return (

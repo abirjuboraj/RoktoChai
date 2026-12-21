@@ -48,7 +48,7 @@ export function ContactSection() {
               </p>
             </div>
 
-            <div className="space-y-4 pt-2">
+            <div className="grid gap-4 pt-2 sm:grid-cols-3 lg:grid-cols-1 lg:gap-4">
               <div className="flex items-start gap-3.5">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Phone className="size-4" />
