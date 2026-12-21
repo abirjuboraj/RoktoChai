@@ -6,11 +6,13 @@ import type { DashboardNavItem, NavLink, UserRole } from "@/types"
 // Login is rendered as the primary pill button in the navbar, not as a plain link.
 export const NAV_LINKS_BEFORE_LOGIN: NavLink[] = [
   { label: "Donation Requests", href: "/donation-requests" },
+  { label: "FAQs", href: "/faqs" },
 ]
 
 export const NAV_LINKS_AFTER_LOGIN: NavLink[] = [
   { label: "Donation Requests", href: "/donation-requests" },
   { label: "Funding", href: "/funding" },
+  { label: "FAQs", href: "/faqs" },
 ]
 
 // Dashboard sidebar links filtered by the signed-in user's role.

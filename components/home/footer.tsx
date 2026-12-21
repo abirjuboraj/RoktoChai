@@ -11,9 +11,9 @@ const QUICK_LINKS = [
   { label: "FAQs", href: "/faqs" },
 ]
 
-const ACCOUNT_LINKS = [
-  { label: "Login", href: "/login" },
-  { label: "Register", href: "/register" },
+const GET_INVOLVED_LINKS = [
+  { label: "Join as a Donor", href: "/register" },
+  { label: "Give Funds", href: "/funding" },
   { label: "Contact Us", href: "/#contact" },
 ]
 
@@ -150,13 +150,13 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Get Started */}
+          {/* Get Involved */}
           <div className="space-y-3">
             <h3 className="text-xs font-bold tracking-[0.16em] text-foreground uppercase">
-              Get Started
+              Get Involved
             </h3>
             <ul className="space-y-2.5 text-sm">
-              {ACCOUNT_LINKS.map((link) => (
+              {GET_INVOLVED_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
