@@ -7,6 +7,7 @@ import {
   Send,
   ShieldAlert,
   Sparkles,
+  Square,
   Trash2,
   X,
 } from "lucide-react"
@@ -14,10 +15,16 @@ import ReactMarkdown from "react-markdown"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 const CHAT_STORAGE_KEY = "roktochai_chat_history"
+const LEGACY_CHAT_STORAGE_KEY = "roktochai_chat_history"
+const GUEST_STORAGE_KEY = `${CHAT_STORAGE_KEY}:guest`
+const MAX_STORED_MESSAGES = 40
+const MAX_HISTORY_MESSAGES = 30
+const MAX_MESSAGE_CHARS = 4000
 
 type ChatMessage = {
   id: string
@@ -39,44 +46,150 @@ const INITIAL_MESSAGE: ChatMessage = {
     "Hi! I'm the RoktoChai Blood Donation Assistant. Ask me anything about donor eligibility, preparation, the donation process, or aftercare.",
 }
 
+function getChatStorageKey(userId: string | null): string {
+  return userId ? `${CHAT_STORAGE_KEY}:${userId}` : GUEST_STORAGE_KEY
+}
+
+function newMessageId(prefix: string): string {
+  const random =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  return `${prefix}-${random}`
+}
+
+function isChatMessage(value: unknown): value is ChatMessage {
+  if (!value || typeof value !== "object") return false
+  const message = value as Record<string, unknown>
+  return (
+    typeof message.id === "string" &&
+    (message.role === "user" || message.role === "assistant") &&
+    typeof message.content === "string" &&
+    message.content.length <= MAX_MESSAGE_CHARS
+  )
+}
+
+// Keep the greeting plus the newest turns so the model still has enough recent
+// context to understand short replies, without growing localStorage forever.
+function trimForStorage(list: ChatMessage[]): ChatMessage[] {
+  const conversation = list.filter((message) => message.id !== "welcome")
+  return [INITIAL_MESSAGE, ...conversation.slice(-(MAX_STORED_MESSAGES - 1))]
+}
+
+function readStoredChat(key: string): ChatMessage[] {
+  try {
+    let raw = localStorage.getItem(key)
+
+    // Migrate the old single-key history into the guest scope once.
+    if (!raw && key === GUEST_STORAGE_KEY) {
+      raw = localStorage.getItem(LEGACY_CHAT_STORAGE_KEY)
+      if (raw) {
+        localStorage.setItem(key, raw)
+        localStorage.removeItem(LEGACY_CHAT_STORAGE_KEY)
+      }
+    }
+
+    if (!raw) return [INITIAL_MESSAGE]
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return [INITIAL_MESSAGE]
+
+    const valid = parsed.filter(isChatMessage)
+    return valid.length > 0 ? trimForStorage(valid) : [INITIAL_MESSAGE]
+  } catch {
+    // Ignore malformed or unavailable storage data.
+    return [INITIAL_MESSAGE]
+  }
+}
+
+function writeStoredChat(key: string, list: ChatMessage[]): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(trimForStorage(list)))
+  } catch {
+    // Ignore storage quota errors.
+  }
+}
+
+function clearStoredChat(key: string): void {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+// Last-resort answer when even the backend can't be reached. Still gives
+// RoktoChai guidance instead of a technical error message.
+function getOfflineReply(message: string): string {
+  const text = message.toLowerCase()
+  if (/fund|money|payment|stripe|contribute/.test(text)) {
+    return "To give funds on RoktoChai, log in, click **Funding** in the navbar, then click **Give Fund** and complete the payment through Stripe Checkout."
+  }
+  if (/register|sign up|create account|join/.test(text)) {
+    return "Click the **Register** button in the navbar (or **Join as a donor** on the home page) to create your donor account."
+  }
+  if (/search|find|donor/.test(text)) {
+    return "Click **Search Donors** in the home banner, choose a blood group, district and upazila, then click **Search**."
+  }
+  if (/request|blood|donat/.test(text)) {
+    return "Click **Donation Requests** in the navbar to browse pending requests, or use **Create Donation Request** in the dashboard to post one."
+  }
+  return "I'm the RoktoChai assistant. I can help with registration, blood donation requests, donor search, donating, funding, and donation guidance — try asking in your own words."
+}
+
 export function BloodChatbot() {
+  const { data: session, isPending, error: sessionError } = useSession()
+  const userId = session?.user?.id ?? null
+  const storageKey = getChatStorageKey(userId)
+
   const [isOpen, setIsOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [isStreaming, setIsStreaming] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const previousUserIdRef = useRef<string | null | undefined>(undefined)
+  const loadedStorageKeyRef = useRef<string | null>(null)
+  const requestIdRef = useRef(0)
+  const abortRef = useRef<AbortController | null>(null)
 
-  // Load saved conversation history from localStorage on mount.
+  const busy = isLoading || isStreaming
+
+  // Load the conversation for the current account once the session resolves.
+  // Switching accounts loads that account's own history; logging out deletes
+  // both the signed-in history and the guest fallback so the chat starts clean.
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(CHAT_STORAGE_KEY)
-      if (!saved) return
-      const parsed = JSON.parse(saved) as ChatMessage[]
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        setMessages(parsed)
-      }
-    } catch {
-      // Ignore malformed storage data.
-    }
-  }, [])
+    if (isPending) return
 
-  // Persist conversation history whenever messages change.
+    const previousUserId = previousUserIdRef.current
+    // Only a confirmed sign-out clears history — a failed session fetch must
+    // never be mistaken for a logout and delete a signed-in conversation.
+    if (
+      !sessionError &&
+      previousUserId !== undefined &&
+      previousUserId !== null &&
+      userId === null
+    ) {
+      abortRef.current?.abort()
+      abortRef.current = null
+      requestIdRef.current += 1
+      clearStoredChat(getChatStorageKey(previousUserId))
+      clearStoredChat(GUEST_STORAGE_KEY)
+      setIsLoading(false)
+      setIsStreaming(false)
+    }
+    if (!sessionError) previousUserIdRef.current = userId
+
+    if (loadedStorageKeyRef.current !== storageKey) {
+      loadedStorageKeyRef.current = storageKey
+      setMessages(readStoredChat(storageKey))
+    }
+  }, [isPending, sessionError, userId, storageKey])
+
+  // Persist conversation history so a reload never wipes it.
   useEffect(() => {
-    try {
-      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages))
-    } catch {
-      // Ignore storage quota errors.
-    }
-  }, [messages])
-
-  function handleClearHistory() {
-    setMessages([INITIAL_MESSAGE])
-    try {
-      localStorage.removeItem(CHAT_STORAGE_KEY)
-    } catch {
-      // Ignore storage errors.
-    }
-  }
+    if (loadedStorageKeyRef.current !== storageKey) return
+    writeStoredChat(storageKey, messages)
+  }, [messages, storageKey])
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -84,31 +197,70 @@ export function BloodChatbot() {
     }
   }, [messages, isLoading, isOpen])
 
+  function handleClearHistory() {
+    abortRef.current?.abort()
+    abortRef.current = null
+    requestIdRef.current += 1
+    setIsLoading(false)
+    setIsStreaming(false)
+    setMessages([INITIAL_MESSAGE])
+    clearStoredChat(storageKey)
+  }
+
+  function handleCancel() {
+    abortRef.current?.abort()
+    abortRef.current = null
+    requestIdRef.current += 1
+    setIsLoading(false)
+    setIsStreaming(false)
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: newMessageId("cancelled"),
+        role: "assistant",
+        content: "Response cancelled.",
+      },
+    ])
+  }
+
   async function sendMessage(text: string) {
     const trimmed = text.trim()
-    if (!trimmed || isLoading) return
+    if (!trimmed || busy) return
 
     const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
+      id: newMessageId("user"),
       role: "user",
       content: trimmed,
     }
 
+    // Send the newest turns so one/two-word replies are interpreted against
+    // the assistant's previous question instead of in isolation.
     const history = messages
-      .filter((m) => m.id !== "welcome" && m.content.trim().length > 0)
-      .map((m) => ({ role: m.role, content: m.content }))
+      .filter(
+        (message) =>
+          message.id !== "welcome" &&
+          !message.id.startsWith("cancelled-") &&
+          message.content.trim()
+      )
+      .slice(-MAX_HISTORY_MESSAGES)
+      .map((message) => ({ role: message.role, content: message.content }))
+
+    const requestId = ++requestIdRef.current
+    const controller = new AbortController()
+    abortRef.current = controller
 
     setMessages((prev) => [...prev, userMsg])
     setInput("")
     setIsLoading(true)
 
-    const assistantId = `assistant-${Date.now()}`
+    const assistantId = newMessageId("assistant")
 
     try {
       const res = await fetch(`${API_URL}/api/v1/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: trimmed, history }),
+        signal: controller.signal,
       })
 
       const data = (await res.json()) as {
@@ -118,16 +270,18 @@ export function BloodChatbot() {
         message?: string
       }
 
+      if (requestId !== requestIdRef.current) return
+
       const fullReply =
         data.reply ??
         data.data?.reply ??
         (res.ok
-          ? "I couldn't generate a response right now. Please try again."
-          : data.message ??
-            "The AI assistant is currently unavailable. Please try again shortly.")
+          ? getOfflineReply(trimmed)
+          : data.message ?? getOfflineReply(trimmed))
 
       // Stream the reply word-by-word for a real-time AI feel.
       setIsLoading(false)
+      setIsStreaming(true)
       setMessages((prev) => [
         ...prev,
         { id: assistantId, role: "assistant", content: "" },
@@ -136,25 +290,30 @@ export function BloodChatbot() {
       const words = fullReply.split(" ")
       for (let i = 0; i < words.length; i++) {
         await new Promise((resolve) => setTimeout(resolve, 25))
+        if (requestId !== requestIdRef.current) return
         const partial = words.slice(0, i + 1).join(" ")
         setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantId ? { ...m, content: partial } : m
+          prev.map((message) =>
+            message.id === assistantId ? { ...message, content: partial } : message
           )
         )
       }
     } catch {
+      if (requestId !== requestIdRef.current) return
       setMessages((prev) => [
         ...prev,
         {
           id: assistantId,
           role: "assistant",
-          content:
-            "Unable to reach the assistant right now. Please check your connection or try again in a moment.",
+          content: getOfflineReply(trimmed),
         },
       ])
     } finally {
-      setIsLoading(false)
+      if (abortRef.current === controller) abortRef.current = null
+      if (requestId === requestIdRef.current) {
+        setIsLoading(false)
+        setIsStreaming(false)
+      }
     }
   }
 
@@ -245,7 +404,7 @@ export function BloodChatbot() {
             ))}
 
             {/* Quick prompts (shown before user sends first message) */}
-            {messages.length === 1 && !isLoading ? (
+            {messages.length === 1 && !busy ? (
               <div className="space-y-2 pt-1">
                 <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                   Suggested questions
@@ -279,15 +438,6 @@ export function BloodChatbot() {
             ) : null}
           </div>
 
-          {/* Medical disclaimer */}
-          <div className="flex items-center gap-2 border-t border-border/60 bg-muted/30 px-4 py-2 text-[11px] text-muted-foreground">
-            <ShieldAlert className="size-3.5 shrink-0 text-amber-500" />
-            <span>
-              General info only. Consult a healthcare professional for medical
-              advice.
-            </span>
-          </div>
-
           {/* Input */}
           <form
             onSubmit={handleSubmit}
@@ -297,19 +447,41 @@ export function BloodChatbot() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about eligibility, aftercare..."
-              disabled={isLoading}
+              disabled={busy}
               className="h-10 rounded-full"
             />
-            <Button
-              type="submit"
-              size="icon"
-              disabled={isLoading || !input.trim()}
-              aria-label="Send message"
-              className="size-10 shrink-0 cursor-pointer rounded-full"
-            >
-              <Send className="size-4" />
-            </Button>
+            {busy ? (
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={handleCancel}
+                aria-label="Cancel response"
+                className="h-10 shrink-0 cursor-pointer gap-1.5 rounded-full px-3.5 text-xs font-semibold"
+              >
+                <Square className="size-3 fill-current" />
+                Cancel
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                size="icon"
+                disabled={!input.trim()}
+                aria-label="Send message"
+                className="size-10 shrink-0 cursor-pointer rounded-full"
+              >
+                <Send className="size-4" />
+              </Button>
+            )}
           </form>
+
+          {/* Medical disclaimer */}
+          <div className="flex items-center gap-2 border-t border-border/50 bg-muted/20 px-4 py-2 text-[11px] text-muted-foreground">
+            <ShieldAlert className="size-3.5 shrink-0 text-amber-500" />
+            <span>
+              General info only. Consult a healthcare professional for medical
+              advice.
+            </span>
+          </div>
         </div>
       ) : null}
 
