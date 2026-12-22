@@ -192,9 +192,26 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border/60 pt-6 text-xs text-muted-foreground sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border/60 pt-6 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
           <p>© {new Date().getFullYear()} RoktoChai. All rights reserved.</p>
-          <p>Built to help save lives through community blood donation.</p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href="/privacy"
+              className="transition-colors hover:text-primary"
+            >
+              Privacy
+            </Link>
+            <Link
+              href="/policy"
+              className="transition-colors hover:text-primary"
+            >
+              Policy
+            </Link>
+            <span className="hidden sm:inline">·</span>
+            <span className="hidden sm:inline">
+              Built to help save lives through community blood donation.
+            </span>
+          </div>
         </div>
       </div>
     </footer>
