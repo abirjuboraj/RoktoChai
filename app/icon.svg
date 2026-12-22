@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="roktochai-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" />
+      <stop offset="100%" stop-color="#dc2626" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#roktochai-bg)" />
+  <path
+    d="M32 13C32 13 18 29.5 18 39.5C18 47.2 24.3 53.5 32 53.5C39.7 53.5 46 47.2 46 39.5C46 29.5 32 13 32 13Z"
+    fill="#ffffff"
+  />
+  <path
+    d="M32 33V45M26 39H38"
+    stroke="#e11d48"
+    stroke-width="3.5"
+    stroke-linecap="round"
+  />
+</svg>

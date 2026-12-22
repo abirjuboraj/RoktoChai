@@ -16,7 +16,7 @@ export function PaginationControls({
   if (totalPages <= 1) return null
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 pb-16 sm:pb-14">
       <p className="text-xs font-medium text-muted-foreground">
         Page <span className="font-semibold text-foreground">{currentPage}</span>{" "}
         of <span className="font-semibold text-foreground">{totalPages}</span>
