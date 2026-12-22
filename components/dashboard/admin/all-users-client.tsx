@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { PaginationControls } from "@/components/shared/pagination-controls"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -98,6 +99,7 @@ export function AllUsersClient({
   const router = useRouter()
   const [statusFilter, setStatusFilter] = useState<UserStatusFilter>("all")
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
 
   async function handleStatusChange(id: string, nextStatus: UserStatus) {
     setBusyId(id)
@@ -138,6 +140,14 @@ export function AllUsersClient({
       ? initialUsers
       : initialUsers.filter((user) => user.status === statusFilter)
 
+  const pageSize = 10
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / pageSize))
+  const safePage = Math.min(page, totalPages)
+  const paginatedUsers = filteredUsers.slice(
+    (safePage - 1) * pageSize,
+    safePage * pageSize
+  )
+
   const selectedLabel =
     STATUS_FILTERS.find((item) => item.value === statusFilter)?.label ??
     "All users"
@@ -162,7 +172,10 @@ export function AllUsersClient({
         <Select
           value={statusFilter}
           onValueChange={(value) => {
-            if (value) setStatusFilter(value as UserStatusFilter)
+            if (value) {
+              setStatusFilter(value as UserStatusFilter)
+              setPage(1)
+            }
           }}
         >
           <SelectTrigger
@@ -196,6 +209,7 @@ export function AllUsersClient({
           </CardContent>
         </Card>
       ) : (
+        <>
         <Card className="overflow-hidden border-border/75 bg-card/90 shadow-xs">
           <CardContent className="p-0">
             <Table>
@@ -210,7 +224,7 @@ export function AllUsersClient({
               </TableHeader>
 
               <TableBody>
-                {filteredUsers.map((user) => {
+                {paginatedUsers.map((user) => {
                   const rowId = user._id ?? user.id ?? user.email
                   const isCurrentUser =
                     rowId === currentUserId || user.email === currentUserEmail
@@ -353,6 +367,13 @@ export function AllUsersClient({
             </Table>
           </CardContent>
         </Card>
+
+        <PaginationControls
+          currentPage={safePage}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
+      </>
       )}
     </div>
   )

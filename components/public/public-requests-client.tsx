@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 
 import { BloodGroupBadge } from "@/components/shared/blood-group-badge"
+import { PaginationControls } from "@/components/shared/pagination-controls"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import {
@@ -43,6 +44,7 @@ export function PublicRequestsClient({
   const [viewMode, setViewMode] = useState<ViewMode>("card")
   const [bloodGroupFilter, setBloodGroupFilter] =
     useState<BloodGroupFilter>("all")
+  const [page, setPage] = useState(1)
 
   const filteredRequests =
     bloodGroupFilter === "all"
@@ -50,6 +52,14 @@ export function PublicRequestsClient({
       : initialRequests.filter(
           (request) => request.bloodGroup === bloodGroupFilter
         )
+
+  const pageSize = 9
+  const totalPages = Math.max(1, Math.ceil(filteredRequests.length / pageSize))
+  const safePage = Math.min(page, totalPages)
+  const paginatedRequests = filteredRequests.slice(
+    (safePage - 1) * pageSize,
+    safePage * pageSize
+  )
 
   return (
     <div className="space-y-8">
@@ -73,7 +83,10 @@ export function PublicRequestsClient({
           <Select
             value={bloodGroupFilter}
             onValueChange={(value) => {
-              if (value) setBloodGroupFilter(value as BloodGroupFilter)
+              if (value) {
+                setBloodGroupFilter(value as BloodGroupFilter)
+                setPage(1)
+              }
             }}
           >
             <SelectTrigger
@@ -143,7 +156,7 @@ export function PublicRequestsClient({
       ) : viewMode === "card" ? (
         /* Card format */
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredRequests.map((request) => (
+          {paginatedRequests.map((request) => (
             <Card
               key={request._id}
               className="flex flex-col justify-between border-border/75 bg-card transition-colors hover:border-primary/40"
@@ -209,7 +222,7 @@ export function PublicRequestsClient({
               </TableHeader>
 
               <TableBody>
-                {filteredRequests.map((request) => (
+                {paginatedRequests.map((request) => (
                   <TableRow key={request._id}>
                     <TableCell className="pl-5 font-semibold text-foreground">
                       {request.recipientName}
@@ -245,6 +258,12 @@ export function PublicRequestsClient({
           </CardContent>
         </Card>
       )}
+
+      <PaginationControls
+        currentPage={safePage}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
     </div>
   )
 }

@@ -16,6 +16,7 @@ import { toast } from "sonner"
 
 import { BloodGroupBadge } from "@/components/shared/blood-group-badge"
 import { DonationStatusBadge } from "@/components/shared/donation-status-badge"
+import { PaginationControls } from "@/components/shared/pagination-controls"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -67,6 +68,15 @@ export function DonationRequestsTable({
   const router = useRouter()
   const [busyId, setBusyId] = useState<string | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<DonationRequest | null>(null)
+  const [page, setPage] = useState(1)
+
+  const pageSize = 10
+  const totalPages = Math.max(1, Math.ceil(requests.length / pageSize))
+  const safePage = Math.min(page, totalPages)
+  const paginatedRequests = requests.slice(
+    (safePage - 1) * pageSize,
+    safePage * pageSize
+  )
 
   async function handleStatusChange(
     id: string,
@@ -143,7 +153,7 @@ export function DonationRequestsTable({
             </TableHeader>
 
             <TableBody>
-              {requests.map((request) => {
+              {paginatedRequests.map((request) => {
                 const isBusy = busyId === request._id
                 const isInProgress = request.donationStatus === "inProgress"
                 const hasRowActions =
@@ -304,6 +314,12 @@ export function DonationRequestsTable({
           </Table>
         </CardContent>
       </Card>
+
+      <PaginationControls
+        currentPage={safePage}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
 
       {/* Delete confirmation modal */}
       <AlertDialog
