@@ -34,6 +34,7 @@ type ChatMessage = {
 
 const QUICK_PROMPTS = [
   "Who is eligible to donate blood?",
+  "How do I register as a donor?",
   "How should I prepare before donating?",
   "What happens during the donation process?",
   "What aftercare should I follow?",
@@ -118,26 +119,78 @@ function clearStoredChat(key: string): void {
   }
 }
 
-// Last-resort answer when even the backend can't be reached. Still gives
-// RoktoChai guidance instead of a technical error message.
+// Last-resort answer when even the backend can't be reached. Mirrors the core
+// trained questions from RoktoChai-server/src/config/chat-knowledge.ts so basic
+// questions are never answered with a technical error or a blank refusal.
 function getOfflineReply(message: string): string {
   const text = message.toLowerCase()
-  if (/faq|frequently asked|help center/.test(text)) {
-    return "You can find the FAQs by clicking the **FAQs** link in the footer of any page. It covers registration, donating, donation requests, donor search, funding and roles — or ask me here."
+  const isBengali = /[\u0980-\u09FF]/.test(message)
+  const disclaimer =
+    "The donation centre makes the final decision after screening, so please consult a healthcare professional for personal medical advice."
+
+  const ageMatch = text.match(
+    /\b(\d{1,3})\s*(?:years?\s*old|yrs?\s*old|y\.?o\.?|years?|yrs?)\b|\b(?:i(?:'m|\s+am)|age\s*(?:is|:)?)\s*(\d{1,3})\b/
+  )
+  const age = ageMatch ? Number(ageMatch[1] ?? ageMatch[2]) : null
+  if (
+    age !== null &&
+    age >= 1 &&
+    age <= 120 &&
+    /donat|eligib|qualif|blood|can\s+i|am\s+i|রক্ত|যোগ্যতা|পারব/i.test(text)
+  ) {
+    if (age < 18) {
+      return isBengali
+        ? `${age} বছর বয়সে আপনি এখন রক্ত দিতে পারবেন না — সাধারণত ন্যূনতম বয়স ১৮ বছর। ১৮ বছর পূর্ণ হয়ে অন্যান্য যোগ্যতা পূরণ করলে ডোনার হিসেবে নিবন্ধন করতে পারবেন। ${disclaimer}`
+        : `No — at ${age}, you're below the usual minimum age of 18 to donate blood, so you can't donate yet. Once you turn 18 and meet the other criteria (weight, good health and acceptable haemoglobin), you can register as a donor on RoktoChai. ${disclaimer}`
+    }
+    if (age > 65) {
+      return `At ${age}, you're above the usual upper age limit of around 65 for blood donation, though some centres may accept donors up to 70 with medical approval. ${disclaimer}`
+    }
   }
-  if (/fund|money|payment|stripe|contribute/.test(text)) {
+
+  if (/faq|frequently asked|help center|contact us|support|helpline/.test(text)) {
+    return "You can find the FAQs by clicking the **FAQs** link in the footer of any page. For anything else, use the **Contact Us** form on the home page or ask me here."
+  }
+  if (/fund|money|payment|stripe|contribute|bdt|৳/.test(text)) {
     return "To give funds on RoktoChai, log in, click **Funding** in the navbar, then click **Give Fund** and complete the payment through Stripe Checkout."
   }
   if (/register|sign up|create account|join/.test(text)) {
-    return "Click the **Register** button in the navbar (or **Join as a donor** on the home page) to create your donor account."
+    return "Click the **Register** button in the navbar (or **Join as a donor** on the home page) to create your donor account with your name, email, blood group, district, upazila and password."
   }
-  if (/search|find|donor/.test(text)) {
+  if (/log\s*in|sign\s*in|password|verification|social login/.test(text)) {
+    return "Click **Login** in the navbar and enter your email and password. Email verification, social login and password reset are not available yet."
+  }
+  if (/search\s*donor|find\s*donor|donor\s*search/.test(text)) {
     return "Click **Search Donors** in the home banner, choose a blood group, district and upazila, then click **Search**."
   }
-  if (/request|blood|donat/.test(text)) {
+  if (/status|pending|inprogress|done|cancelled/.test(text)) {
+    return "A request starts as **pending**, becomes **inProgress** when a donor confirms, and can then be marked **done** or **cancelled**."
+  }
+  if (/create\s*request|post\s*request|request\s*blood|ask\s*for\s*blood/.test(text)) {
+    return "Open the dashboard sidebar and click **Create Donation Request**, then fill in the recipient's details, blood group, date and time. The request starts as **pending**."
+  }
+  if (/donation\s*request|find\s*blood|browse|urgent|view\s*request/.test(text)) {
     return "Click **Donation Requests** in the navbar to browse pending requests, or use **Create Donation Request** in the dashboard to post one."
   }
-  return "I don't have a specific answer for that, but I can help with registration, blood donation requests, donor search, donating, funding, and donation guidance. For more questions, visit the **FAQs** link in the footer or use **Contact Us** on the home page."
+  if (/eligib|qualif|who\s*can\s*donate|can\s+i\s*donate|weight|kg|age|year\s*old|pregnan|fever|medicine|how\s*often/.test(text)) {
+    return `In general, healthy adults aged 18–65 weighing at least 45–50 kg can donate, if they are free from fever or infection, have acceptable haemoglobin, are not pregnant or breastfeeding, and respect the gap since their last donation (about 8–12 weeks for whole blood). ${disclaimer}`
+  }
+  if (/prepar\w*|before\s*donat|empty\s*stomach|fast|ramadan|bring/.test(text)) {
+    return "Before donating: sleep well, eat a healthy meal, drink plenty of water, avoid alcohol and heavy or fatty food for about 24 hours, and bring a photo ID with a list of any medicines. Don't donate on an empty stomach."
+  }
+  if (/aftercare|after\s*donat|recover|bandage|exercise/.test(text)) {
+    return "After donating: rest for 10–15 minutes, drink extra fluids, eat a snack, keep the bandage on for a few hours, and avoid strenuous activity and alcohol for the rest of the day."
+  }
+  if (/process|how\s*long|how\s*much|ml|safe|pain|needle|free|cost|where\s+(?:can|should|do)\s+i\s+donate/.test(text)) {
+    return "The process is: registration and a health questionnaire, a haemoglobin check, then the blood draw (about 8–12 minutes, roughly 450–500 ml), followed by rest and refreshments. Voluntary donation is free and uses sterile single-use needles at a hospital blood bank or donation centre."
+  }
+  if (/how\s+many|live|right\s*now|available\s*blood|show\s*me\s*donors/.test(text)) {
+    return "I don't have access to live data such as current donor lists, request counts or blood availability. Check **Donation Requests** in the navbar or **Search Donors** in the home banner."
+  }
+  if (/blood|donat|donor|rokto|haemoglobin|hospital|request|fund|রক্ত|ডোনার/.test(text)) {
+    return "Healthy adults (usually 18–65, above about 45–50 kg) can donate, subject to screening at the donation centre. Before donating, eat a healthy meal and drink water; after donating, rest and drink fluids. On RoktoChai you can register, browse or post donation requests, search donors and give funds. Visit the **FAQs** link in the footer for more answers."
+  }
+  return "I don't have a specific answer for that, but I can help you register as a donor, browse or post blood donation requests, search donors, donate, give funds, and explain eligibility, preparation, the donation process and aftercare. For more questions, visit the **FAQs** link in the footer or use **Contact Us** on the home page."
 }
 
 export function BloodChatbot() {

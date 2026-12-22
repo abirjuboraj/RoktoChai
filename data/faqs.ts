@@ -26,6 +26,16 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           "In general, healthy adults (usually 18–65) above a minimum weight can donate, as long as they are free from fever or infection, have acceptable haemoglobin and respect the minimum gap since a previous donation. The donation centre makes the final decision after screening, so please consult a healthcare professional for personal medical advice.",
       },
       {
+        question: "I am 15 years old — can I donate blood?",
+        answer:
+          "No. The usual minimum age to donate blood is 18 (and the usual upper limit is around 65, though some centres allow up to 70 with medical approval). Once you turn 18 and meet the other criteria — minimum weight, good health and acceptable haemoglobin — you can register as a donor on RoktoChai. Until then, you can help by sharing donation requests with eligible adults or supporting the community with funds. Consult a healthcare professional for personal medical advice.",
+      },
+      {
+        question: "What is the minimum weight, and how often can I donate?",
+        answer:
+          "Donors generally need to weigh at least 45–50 kg, and most centres ask you to wait about 8–12 weeks (roughly 3 months) between whole-blood donations; platelet or plasma donations have shorter intervals. The donation centre confirms both after screening, so please consult a healthcare professional for personal medical advice.",
+      },
+      {
         question: "How do I register as a donor?",
         answer:
           "Click the Register button in the navbar, or Join as a donor in the home banner. Enter your name, email, avatar, blood group, district, upazila, password and confirm password. New accounts are created with the donor role and active status automatically.",
@@ -124,6 +134,16 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         question: "What aftercare should I follow?",
         answer:
           "Rest for 10–15 minutes, drink extra fluids, eat a snack and keep the bandage on for a few hours. Avoid strenuous activity and alcohol for the rest of the day, and contact the donation centre if you feel unwell or notice bleeding.",
+      },
+      {
+        question: "Is donating blood safe, painful, or expensive?",
+        answer:
+          "Voluntary blood donation is free — there is no fee and no payment for giving blood. Trained staff use a new, sterile, single-use needle for every donor and monitor you during the roughly 8–12 minute draw (about 450–500 ml). You may feel a brief pinch and slight soreness afterwards; always donate at a licensed hospital blood bank, government collection centre or authorised camp.",
+      },
+      {
+        question: "Can I donate if I have a fever, take medicine, or am pregnant?",
+        answer:
+          "If you have a fever, cold, flu or active infection, you should wait until you have fully recovered. Some medicines, recent vaccinations or tattoos can also temporarily postpone donation, and you should not donate while pregnant or breastfeeding. Bring a list of your medicines and let the donation centre's screening team decide; consult a healthcare professional for personal medical advice.",
       },
       {
         question: "Is the chatbot's advice medical advice?",

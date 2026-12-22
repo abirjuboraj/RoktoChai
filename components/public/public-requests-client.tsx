@@ -53,7 +53,7 @@ export function PublicRequestsClient({
           (request) => request.bloodGroup === bloodGroupFilter
         )
 
-  const pageSize = 9
+  const pageSize = 12
   const totalPages = Math.max(1, Math.ceil(filteredRequests.length / pageSize))
   const safePage = Math.min(page, totalPages)
   const paginatedRequests = filteredRequests.slice(
