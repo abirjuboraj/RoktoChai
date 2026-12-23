@@ -96,6 +96,7 @@ export function AllRequestsClient({
       <DonationRequestsTable
         requests={filteredRequests}
         allowManageActions={isAdmin}
+        allowViewAction={!isAdmin}
         emptyTitle={
           statusFilter === "all"
             ? "No blood donation requests found"

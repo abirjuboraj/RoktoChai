@@ -54,12 +54,15 @@ import type { DonationRequest } from "@/types"
 export function DonationRequestsTable({
   requests,
   allowManageActions = true,
+  allowViewAction = false,
   allowStatusActions = true,
   emptyTitle = "No donation requests found",
   emptyDescription = "Create a blood donation request to see it listed here.",
 }: {
   requests: DonationRequest[]
   allowManageActions?: boolean
+  // Volunteers can view details without being able to edit or delete requests.
+  allowViewAction?: boolean
   // Volunteers may update status but cannot edit or delete requests.
   allowStatusActions?: boolean
   emptyTitle?: string
@@ -146,7 +149,7 @@ export function DonationRequestsTable({
                 <TableHead>Blood Group</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Donor Information</TableHead>
-                {allowManageActions || allowStatusActions ? (
+                {allowManageActions || allowViewAction || allowStatusActions ? (
                   <TableHead className="pr-5 text-right">Actions</TableHead>
                 ) : null}
               </TableRow>
@@ -156,8 +159,9 @@ export function DonationRequestsTable({
               {paginatedRequests.map((request) => {
                 const isBusy = busyId === request._id
                 const isInProgress = request.donationStatus === "inProgress"
+                const showViewAction = allowManageActions || allowViewAction
                 const hasRowActions =
-                  allowManageActions || (allowStatusActions && isInProgress)
+                  showViewAction || (allowStatusActions && isInProgress)
 
                 return (
                   <TableRow key={request._id}>
@@ -217,37 +221,37 @@ export function DonationRequestsTable({
                           </DropdownMenuTrigger>
 
                           <DropdownMenuContent align="end" className="w-44">
-                            {allowManageActions ? (
-                              <>
-                                <DropdownMenuItem
-                                  render={
-                                    <Link
-                                      href={`/donation-requests/${request._id}`}
-                                    />
-                                  }
-                                >
-                                  <Eye className="size-4" />
-                                  View Details
-                                </DropdownMenuItem>
+                            {showViewAction ? (
+                              <DropdownMenuItem
+                                render={
+                                  <Link
+                                    href={`/donation-requests/${request._id}`}
+                                  />
+                                }
+                              >
+                                <Eye className="size-4" />
+                                View Details
+                              </DropdownMenuItem>
+                            ) : null}
 
-                                <DropdownMenuItem
-                                  render={
-                                    <Link
-                                      href={`/dashboard/edit-donation-request/${request._id}`}
-                                    />
-                                  }
-                                >
-                                  <Pencil className="size-4" />
-                                  Edit
-                                </DropdownMenuItem>
-                              </>
+                            {allowManageActions ? (
+                              <DropdownMenuItem
+                                render={
+                                  <Link
+                                    href={`/dashboard/edit-donation-request/${request._id}`}
+                                  />
+                                }
+                              >
+                                <Pencil className="size-4" />
+                                Edit
+                              </DropdownMenuItem>
                             ) : null}
 
                             {/* Done / Cancel live in the actions menu and only
                                 appear while the request is inProgress. */}
                             {isInProgress && allowStatusActions ? (
                               <>
-                                {allowManageActions ? (
+                                {showViewAction ? (
                                   <DropdownMenuSeparator />
                                 ) : null}
 

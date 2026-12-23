@@ -38,7 +38,7 @@ All responses use `{ success, message?, data? }`; errors use
 | PATCH | `/:id` | owner/admin, active | Edit pending request |
 | DELETE | `/:id` | owner/admin | Delete request |
 | PATCH | `/:id/donate` | donor/admin, active | `pending → inProgress`; stores donor name/email/id from JWT; the requester cannot donate to their own request (403) |
-| PATCH | `/:id/status` | token, active | Donor: own `inProgress → done/cancelled`; staff: all requests |
+| PATCH | `/:id/status` | token, active | Donor: own `inProgress → done/cancelled`; volunteer: any `inProgress → done/cancelled`; admin: any `pending/inProgress` status change |
 
 Create payload (from `CreateDonationRequestPayload` on the client):
 `recipientName`, `recipientDistrict`, `recipientUpazila`, `hospitalName`,

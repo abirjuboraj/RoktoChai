@@ -25,6 +25,7 @@ export default async function DonationRequestDetailsPage({
         request={request}
         currentUser={{ name: currentUser.name, email: currentUser.email }}
         currentUserId={currentUser.id}
+        canDonate={currentUser.role === "donor" || currentUser.role === "admin"}
       />
     </main>
   )

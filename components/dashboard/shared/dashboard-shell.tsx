@@ -56,7 +56,7 @@ export function DashboardShell({
             type="button"
             aria-label="Close sidebar overlay"
             onClick={handleCloseMobile}
-            className={`fixed inset-0 bg-black/50 backdrop-blur-xs duration-200 ${
+            className={`fixed inset-0 cursor-pointer bg-black/50 backdrop-blur-xs transition-colors duration-200 hover:bg-black/60 ${
               isClosing ? "animate-out fade-out" : "animate-in fade-in"
             }`}
           />

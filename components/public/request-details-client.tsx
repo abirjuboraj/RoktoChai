@@ -68,10 +68,12 @@ export function RequestDetailsClient({
   request,
   currentUser,
   currentUserId,
+  canDonate,
 }: {
   request: DonationRequest
   currentUser: { name: string; email: string }
   currentUserId: string
+  canDonate: boolean
 }) {
   const router = useRouter()
   const [isDonateDialogOpen, setIsDonateDialogOpen] = useState(false)
@@ -79,10 +81,11 @@ export function RequestDetailsClient({
   const isPending = request.donationStatus === "pending"
   // Donors can only help with someone else's request, never their own.
   const isOwnRequest = request.requesterId === currentUserId
+  const showDonateAction = canDonate && isPending && !isOwnRequest
 
   async function handleConfirmDonate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isSubmitting || isOwnRequest) return
+    if (isSubmitting || isOwnRequest || !canDonate) return
 
     setIsSubmitting(true)
     try {
@@ -208,18 +211,24 @@ export function RequestDetailsClient({
         <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <p className="text-base font-bold text-foreground">
-              {isOwnRequest ? "Your donation request" : "Want to help?"}
+              {isOwnRequest
+                ? "Your donation request"
+                : !canDonate
+                  ? "View-only access"
+                  : "Want to help?"}
             </p>
             <p className="text-sm text-muted-foreground">
               {isOwnRequest
                 ? "You cannot donate to your own request. You can only donate to other people's requests."
-                : isPending
-                  ? "Confirm as a donor and your contact details will be shared with the requester."
-                  : `This request is ${request.donationStatus}, so it is no longer open for new donations.`}
+                : !canDonate
+                  ? "Volunteers can review request details and update status from inProgress to done or cancelled in the dashboard."
+                  : isPending
+                    ? "Confirm as a donor and your contact details will be shared with the requester."
+                    : `This request is ${request.donationStatus}, so it is no longer open for new donations.`}
             </p>
           </div>
 
-          {isPending && !isOwnRequest ? (
+          {showDonateAction ? (
             <Button
               type="button"
               className={getPrimaryPillButtonClass("default", "w-full sm:w-auto")}
