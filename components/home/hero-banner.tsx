@@ -102,22 +102,22 @@ export function HeroBanner() {
             requests faster, safer, and easier to answer.
           </p>
 
-          {/* Two CTA buttons */}
-          <div className="flex flex-wrap items-center gap-3 pt-1 lg:gap-3.5">
+          {/* Two CTA buttons — always side by side on mobile */}
+          <div className="flex items-center gap-2.5 pt-1 sm:gap-3 lg:gap-3.5">
             <Link
               href="/register"
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-linear-to-r from-rose-600 to-red-500 px-5 text-xs font-semibold text-white shadow-lg shadow-rose-600/30 transition hover:brightness-110 lg:h-12 lg:gap-2.5 lg:px-6 lg:text-sm"
+              className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-linear-to-r from-rose-600 to-red-500 px-2.5 text-[11px] font-semibold whitespace-nowrap text-white shadow-lg shadow-rose-600/30 transition hover:brightness-110 sm:flex-none sm:justify-start sm:gap-2 sm:px-5 sm:text-xs lg:h-12 lg:gap-2.5 lg:px-6 lg:text-sm"
             >
-              <Heart className="size-3.5 lg:size-4" />
+              <Heart className="size-3.5 shrink-0 lg:size-4" />
               Join as a Donor
-              <ArrowRight className="size-3.5 lg:size-4" />
+              <ArrowRight className="hidden size-3.5 shrink-0 sm:block lg:size-4" />
             </Link>
 
             <Link
               href="/search"
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-5 text-xs font-semibold text-white backdrop-blur-sm transition hover:border-white/35 hover:bg-white/[0.08] lg:h-12 lg:gap-2.5 lg:px-6 lg:text-sm"
+              className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-2.5 text-[11px] font-semibold whitespace-nowrap text-white backdrop-blur-sm transition hover:border-white/35 hover:bg-white/[0.08] sm:flex-none sm:justify-start sm:gap-2 sm:px-5 sm:text-xs lg:h-12 lg:gap-2.5 lg:px-6 lg:text-sm"
             >
-              <Search className="size-3.5 text-rose-400 lg:size-4" />
+              <Search className="size-3.5 shrink-0 text-rose-400 lg:size-4" />
               Search Donors
             </Link>
           </div>

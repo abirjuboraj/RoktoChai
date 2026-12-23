@@ -80,7 +80,7 @@ export function DashboardShell({
       {/* Full-width main workspace */}
       <div className="relative flex min-w-0 flex-1 flex-col lg:p-4">
         {/* Compact mobile-only drawer trigger (not a top navbar) */}
-        <div className="flex items-center justify-between border-b border-border/70 bg-background/90 px-4 py-3 backdrop-blur-md lg:hidden">
+        <div className="sticky top-0 z-40 flex items-center justify-between border-b border-border/70 bg-background/90 px-4 py-3 backdrop-blur-md lg:hidden">
           <Logo />
           <Button
             type="button"
