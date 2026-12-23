@@ -43,7 +43,7 @@ export function FundingFaqTeaser() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+        <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
           {/* Funding teaser */}
           <Card className="flex flex-col overflow-hidden border-border/75 bg-card shadow-xs transition-all hover:border-primary/35 hover:shadow-md hover:shadow-primary/5">
             <div
