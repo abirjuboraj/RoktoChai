@@ -31,6 +31,8 @@ import { initiateFundingPayment } from "@/lib/action/fundings"
 import { getPrimaryPillButtonClass } from "@/lib/styles"
 import type { FundingRecord } from "@/types"
 
+const MIN_FUNDING_AMOUNT = 50
+const MAX_FUNDING_AMOUNT = 1_000_000
 const PRESET_AMOUNTS = [200, 500, 1000, 2500]
 
 function formatFundingDate(value: string | null) {
@@ -59,12 +61,16 @@ export function FundingClient({
     event.preventDefault()
     const numericAmount = Number(amount)
 
-    if (
-      !Number.isFinite(numericAmount) ||
-      !Number.isInteger(numericAmount) ||
-      numericAmount < 10
-    ) {
-      toast.error("Please enter a valid whole amount of at least ৳ 10.")
+    if (!Number.isFinite(numericAmount) || !Number.isInteger(numericAmount)) {
+      toast.error("Please enter a valid whole amount in BDT.")
+      return
+    }
+    if (numericAmount < MIN_FUNDING_AMOUNT) {
+      toast.error("Minimum contribution is ৳ 50.")
+      return
+    }
+    if (numericAmount > MAX_FUNDING_AMOUNT) {
+      toast.error("Maximum contribution is ৳ 1,000,000.")
       return
     }
 
@@ -237,7 +243,11 @@ export function FundingClient({
             </AlertDialogDescription>
           </AlertDialogHeader>
 
-          <form onSubmit={handleGiveFundSubmit} className="space-y-4">
+          <form
+            onSubmit={handleGiveFundSubmit}
+            noValidate
+            className="space-y-4"
+          >
             <div className="flex flex-wrap gap-2">
               {PRESET_AMOUNTS.map((preset) => (
                 <Button
@@ -259,7 +269,7 @@ export function FundingClient({
               <Input
                 id="fund-amount"
                 type="number"
-                min={10}
+                min={MIN_FUNDING_AMOUNT}
                 step={1}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}

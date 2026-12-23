@@ -1,4 +1,5 @@
 import { DashboardShell } from "@/components/dashboard/shared/dashboard-shell"
+import { BloodChatbot } from "@/components/shared/blood-chatbot"
 import { requireDashboardUser } from "@/lib/session"
 
 // Server Component layout: validates session on the server so reloading any
@@ -8,5 +9,10 @@ export default async function DashboardLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await requireDashboardUser("/dashboard")
 
-  return <DashboardShell user={user}>{children}</DashboardShell>
+  return (
+    <>
+      <DashboardShell user={user}>{children}</DashboardShell>
+      <BloodChatbot />
+    </>
+  )
 }

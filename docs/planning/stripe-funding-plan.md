@@ -113,7 +113,7 @@ Stripe Checkout with verification on the success page (no webhook in the first p
 ### Step 4 — Server checkout session endpoint ✅
 
 - `RoktoChai-server/src/controllers/funding.controller.ts`: added `createCheckoutSession`
-  — validates `amount` server-side (whole BDT, 10–1,000,000), reads the contributor
+  — validates `amount` server-side (whole BDT, 50–1,000,000), reads the contributor
   from the verified JWT, and creates a hosted Checkout Session in `bdt`
   (`unit_amount = ৳ × 100` paisa) with `userId`/`userName`/`userEmail`/amount in
   metadata. Success URL: `/funding/success?session_id={CHECKOUT_SESSION_ID}`,

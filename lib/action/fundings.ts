@@ -13,15 +13,22 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 export async function initiateFundingPayment(
   amount: number
 ): Promise<FundingCheckoutResult> {
-  if (
-    !Number.isFinite(amount) ||
-    !Number.isInteger(amount) ||
-    amount < 10 ||
-    amount > 1_000_000
-  ) {
+  if (!Number.isFinite(amount) || !Number.isInteger(amount)) {
     return {
       success: false,
-      message: "Amount must be a whole number of BDT between 10 and 1,000,000",
+      message: "Please enter a valid whole amount in BDT",
+    }
+  }
+  if (amount < 50) {
+    return {
+      success: false,
+      message: "Minimum contribution is ৳ 50",
+    }
+  }
+  if (amount > 1_000_000) {
+    return {
+      success: false,
+      message: "Maximum contribution is ৳ 1,000,000",
     }
   }
 

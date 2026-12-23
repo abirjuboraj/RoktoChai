@@ -80,7 +80,7 @@ the previously open "id vs email" decision.
 | Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
 | GET | `/` | token | All funds + `total` (aggregated over `paymentStatus: "paid"`) |
-| POST | `/create-checkout-session` | token | Validate `{ amount }` (whole BDT, 10–1,000,000) and create a Stripe Checkout Session |
+| POST | `/create-checkout-session` | token | Validate `{ amount }` (whole BDT, 50–1,000,000) and create a Stripe Checkout Session |
 | GET | `/verify-session?session_id=` | token | Retrieve the session from Stripe, verify payment + ownership, record the funding once |
 | GET | `/checkout-status?session_id=` | token | Lightweight guard for result pages: `{ exists, owned, isFundingSession, paymentStatus }` |
 

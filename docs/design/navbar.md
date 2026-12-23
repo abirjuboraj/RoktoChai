@@ -72,3 +72,11 @@ come from `NAV_LINKS_BEFORE_LOGIN` and `NAV_LINKS_AFTER_LOGIN` in
 - `/dashboard` role-based dashboard
 
 All navbar routes are implemented; the auth pages link directly to each other.
+
+## Auth topbar
+
+`/login` and `/register` use `app/(auth)/layout.tsx`, which provides a sticky
+topbar with the **Logo**, a **Back to Home** button (icon-only on mobile), and
+the **ThemeToggle**. The floating AI assistant (`BloodChatbot`) is intentionally
+not rendered on these pages — it is mounted only in `(public)/layout.tsx` and
+`dashboard/layout.tsx`.
