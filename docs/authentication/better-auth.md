@@ -12,7 +12,10 @@ explicitly says those are not required for the assessment.
 | `lib/auth.ts` | `betterAuth()` config: email/password, `jwt()` plugin, additional user fields, role guard hook, MongoDB adapter |
 | `lib/auth-client.ts` | Browser client with `inferAdditionalFields` and `jwtClient`; exports `signIn`, `signUp`, `signOut`, `useSession` |
 | `app/api/auth/[...all]/route.ts` | Better Auth request handler (`GET`, `POST`) |
-| `app/(auth)/login/page.tsx` | Sign-in page |
+| `app/(auth)/login/page.tsx` | Sign-in page with one-click quick test logins for Admin, Volunteer and Donor |
+| `lib/session.ts` | Server-side `requireDashboardUser` / `requireDashboardRole` guards |
+| `lib/server.ts` | Cached `getSession`, `getToken`, `authFetch`, and `protectedMutation` |
+| `middleware.ts` | Session-cookie check and role rules for protected routes |
 | `app/(auth)/register/page.tsx` | Registration page |
 | `components/navbar.tsx` | Reads `useSession()` and signs out through `signOut()` |
 
@@ -24,7 +27,7 @@ explicitly says those are not required for the assessment.
 - `BETTER_AUTH_URL` — auth base URL, e.g. `http://localhost:3000`
 - `MONGODB_URI` — same database connection used by `RoktoChai-server`
 - `DB_NAME` — database name (default example: `roktochai`)
-- `NEXT_PUBLIC_API_URL` — Express backend base URL (used by the API layer later)
+- `NEXT_PUBLIC_API_URL` — Express backend base URL for `lib/api/*` and `lib/action/*`
 
 Auth endpoints require `BETTER_AUTH_SECRET`, `MONGODB_URI`, and `DB_NAME` to be set.
 `lib/auth.ts` connects to MongoDB at startup and hands Better Auth a real
@@ -54,6 +57,26 @@ The `jwt()` plugin exposes JWKS at `/api/auth/jwks`. `RoktoChai-server` verifies
 against that endpoint with `jose`, so no shared secret is needed between repos. A role
 change only takes effect after the user gets a fresh token.
 
+`lib/server.ts` wraps `auth.api.getToken()` for server-side reads (`authFetch`) and
+mutations (`protectedMutation`), so the JWT never reaches browser code. Server
+Components call the cached `getSession()` through `lib/session.ts`; `middleware.ts`
+performs an early cookie check and role-rule redirect, and `requireDashboardRole()`
+provides the authoritative Server Component guard.
+
+## Quick test logins
+
+`/login` includes three one-click test cards that call `signIn.email` with the same
+`callbackURL` handling as the main form:
+
+| Role | Email |
+| --- | --- |
+| Admin | `admin@gmail.com` |
+| Volunteer | `volunteerru@gmail.com` |
+| Donor | `donorshafiq@gmail.com` |
+
+Passwords are embedded in `app/(auth)/login/page.tsx`; these cards exist only to make
+role-based testing fast.
+
 ## Registration details
 
 - `app/(auth)/register/page.tsx` contains every field the PDF lists: email, name,
@@ -76,7 +99,7 @@ change only takes effect after the user gets a fresh token.
   to MongoDB, but the navbar and sidebar read the avatar from Better Auth's
   cached session, so this extra call keeps the avatar consistent everywhere.
 
-## Deferred work
+## Out of scope (per the PDF)
 
-- Protected route layouts and `requireRole` guards for `/dashboard/*`.
-- Email verification, forgot/reset password, and social login (excluded by the PDF).
+- Email verification, forgot/reset password, and social login are intentionally not
+  implemented.

@@ -11,8 +11,9 @@ All responses use `{ success, message?, data? }`; errors use
   `<CLIENT_ORIGIN first entry>/api/auth/jwks` — no shared secret.
 - `req.user` is built from the verified payload: `id`, `name`, `email`,
   `role`, `status`, `image`. Roles and status come from the JWT payload.
-- Blocked users are rejected by `verifyActive`. A role/status change takes
-  effect when the user gets a fresh token.
+- Blocked users are rejected by `verifyActive` on donation-request creation,
+  edits, donations, and status updates. A role/status change takes effect when
+  the user gets a fresh token.
 
 ## Middleware chain
 
@@ -39,6 +40,12 @@ All responses use `{ success, message?, data? }`; errors use
 | DELETE | `/:id` | owner/admin | Delete request |
 | PATCH | `/:id/donate` | donor/admin, active | `pending → inProgress`; stores donor name/email/id from JWT; the requester cannot donate to their own request (403) |
 | PATCH | `/:id/status` | token, active | Donor: own `inProgress → done/cancelled`; volunteer: any `inProgress → done/cancelled`; admin: any `pending/inProgress` status change |
+
+**Volunteer boundary:** volunteers can view any request's details and only mark
+`inProgress` requests as `done` or `cancelled`. They cannot move `pending →
+inProgress`, donate to a request, edit, or delete requests. Donors and admins can
+confirm donations via `PATCH /:id/donate` (a requester cannot donate to their own
+request).
 
 Create payload (from `CreateDonationRequestPayload` on the client):
 `recipientName`, `recipientDistrict`, `recipientUpazila`, `hospitalName`,
@@ -82,7 +89,7 @@ Stripe Checkout runs in `bdt` with `unit_amount = ৳ × 100` (paisa). Identity
 client body. `createCheckoutSession` returns `{ url, sessionId }`;
 `verifyCheckoutSession` returns `{ paid, funding }` and is idempotent on
 `stripeSessionId`. Both endpoints require only a valid token — blocked users may
-give funds; `verifyActive` is restricted to donation-request creation.
+give funds; `verifyActive` applies to donation-request writes.
 Success/cancel URLs are derived from the first `CLIENT_ORIGIN` entry; both carry
 `{CHECKOUT_SESSION_ID}` so the result pages can reject direct URL visits.
 
@@ -102,8 +109,9 @@ The create-donation-request form calls a server action in
 `auth.api.getToken({ headers })` and attaches it as a Bearer token. `lib/api/`
 remains for read-side helpers (for example `locations.ts`).
 
-## Not implemented yet
+## Final status
 
-Search donors, the AI chatbot, Stripe webhook handling (verification currently
-happens on the client success page), and the other dashboard tables (they still
-show placeholders). These are intentionally out of scope for this backend pass.
+All endpoints listed above are implemented and wired to the client. Stripe
+webhook handling is intentionally not implemented — payment verification happens
+on `/funding/success` via `GET /verify-session?session_id=` and is idempotent by
+`stripeSessionId`.

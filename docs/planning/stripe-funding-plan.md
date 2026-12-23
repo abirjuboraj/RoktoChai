@@ -255,3 +255,11 @@ Stripe Checkout with verification on the success page (no webhook in the first p
   #24–#28, real funding endpoints, result-page guards).
 - Step 10 marked complete after user confirmation of a real test-card checkout.
 - All 11 steps are done; the Stripe funding feature is ready for final review.
+
+### Final documentation refresh (post-completion)
+
+Both READMEs were later refreshed for final submission with the completed feature
+set and intentionally omit explicit funding details per project request. The
+funding implementation itself remains unchanged and fully documented in
+`docs/api/backend-endpoints.md`, `docs/planning/decisions-log.md` (#10, #26–#30),
+and this work log.

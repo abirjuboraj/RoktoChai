@@ -1,7 +1,8 @@
-# Requirements summary — Blood Donation Application
+# Requirements summary — final implementation
 
-Source: `Assignment-10_CAT_0002.pdf` (12 pages). This document is a working summary of
-the assignment brief; the PDF remains the authoritative source when details differ.
+Source: `Assignment-10_CAT_0002.pdf` (12 pages). This document is a working summary
+of the assignment brief; the PDF remains the authoritative source when details
+differ. Status: **implemented** across `RoktoChai` (client) and `RoktoChai-server`.
 
 ## Objective
 
@@ -9,21 +10,20 @@ A user-friendly platform that connects blood donors with people in need of blood
 covering donor registration, blood donation requests, donor management, content
 management, funding, role-based access control, search, and an AI chatbot.
 
-## Roles and permissions
+## Roles and permissions (as implemented)
 
 | Role | Permissions |
 | --- | --- |
-| Admin | Access to all features: user management, donation requests, content management. Can block/unblock users, change roles, and manage every user's donation requests. |
-| Donor (default) | Register, view donation requests, respond to them, maintain own profile, and create/edit/delete only own donation requests. |
-| Volunteer | Per section 4.3: may view all donation requests with filtering and update donation status. All signed-in roles (donor, volunteer, admin) can also create donation requests and view their own requests under My Donation Requests. |
+| Admin | All features: user management (block/unblock, role changes), create and view own requests, view/edit/delete/status-manage every user's donation requests, confirm donations, stats and charts. |
+| Donor (default) | Register, browse pending requests, view details, confirm donations to others' requests, maintain own profile, create own requests, and edit/delete/manage status of own requests. |
+| Volunteer | View all requests with filtering and details, update status of `inProgress` requests to `done` or `cancelled`, plus create and view own requests under My Donation Requests. Cannot move `pending → inProgress`, donate, edit, delete, or manage users. |
 
-Notes to resolve:
-- Section 2.1 says volunteers "can create and manage donation requests", which
-  conflicts with section 4.3. Section 4.3 is the stricter, more specific rule;
-  creation and My Donation Requests are now open to every role, while the other
-  restrictions remain unchanged.
-- Section 2.1 says to make an admin by editing the database, while section 4.2
-  gives admins a "make admin" button in the UI.
+Resolved conflicts:
+- Section 2.1 says volunteers "can create and manage donation requests", while
+  section 4.3 is stricter. Creation and My Donation Requests are open to every
+  role; all other volunteer restrictions follow section 4.3.
+- Admins can change roles through **All Users** in the UI (section 4.2), in
+  addition to direct database edits (section 2.1).
 - The Guidelines section mentions a "Polling and Survey application" — leftover
   text from another assignment; the rest of the document is clearly blood donation.
 
@@ -31,80 +31,72 @@ Notes to resolve:
 
 ### Public
 
-| Page | Route | Requirements |
+| Page | Route | Implementation |
 | --- | --- | --- |
-| Home | `/` | Navbar (logo, donation requests, login before auth; logo, donation requests, funding, avatar dropdown with dashboard/logout after auth). Banner with "Join as a donor" → registration and "Search Donors" → search. Featured section, contact form + contact number, themed footer with useful links. |
-| Blood donation requests | `/donation-requests` | Only pending requests; card or tabular view (with switcher + blood group filter); recipient name, location, blood group, date, time, view button. View leads to the private details page. |
-| Registration | `/register` | email, name, avatar (ImgBB), blood group, district, upazila, password, confirm_password. Default role `donor`/`user`, default status `active`. No email verification, no forgot/reset password, no social login. |
-| Login | `/login` | Email + password; navigation to/from registration. |
-| Search (challenge) | `/search` | Blood group, district, upazila selectors + search button. No donor data before searching; results shown below after submit. |
+| Home | `/` | Navbar (Donation Requests, FAQs, Login/Register before auth; Donation Requests, Funding, FAQs, avatar dropdown after auth). Hero banner with "Join as a Donor" and "Search Donors", live Featured Requests + How It Works, FAQ/community teasers, contact form + helpline, themed footer. |
+| Blood donation requests | `/donation-requests` | Pending requests only; blood-group filter, card/table view switcher, pagination, View → private details page. Uses `(list)/loading.tsx` so `[id]` never shows the list skeleton. |
+| Request details | `/donation-requests/[id]` | Signed-in only; full request data, donor confirmation modal for donors/admins (read-only name/email), view-only state for volunteers. |
+| Registration | `/register` | Email, name, avatar (ImgBB), blood group, district, upazila, password, confirm_password. Default role `donor`, status `active`. No email verification, password reset or social login. |
+| Login | `/login` | Email + password, `callbackURL` support, plus three one-click quick test login cards (Admin, Volunteer, Donor). |
+| Search (challenge) | `/search` | Blood group, district, upazila selectors + search button; no donor data before searching. |
+| FAQs / Policy / Privacy | `/faqs`, `/policy`, `/privacy` | Static informational pages. |
+| Funding | `/funding` | Verified contributions table and Give Fund modal; dedicated guarded success/cancel result pages. |
 
 ### Private
 
-| Page | Route | Requirements |
+| Page | Route | Implementation |
 | --- | --- | --- |
-| Request details | not stated | All data from the create form; donate button opens a modal (donor name/email read-only) and confirming changes status `pending → inProgress`. Logged-out users are redirected to login. |
-| Funding | `/funding` | Tabular list of funds (user name, amount, date), "Give Fund" button/modal (Stripe payment integration planned). Total funds on admin/volunteer dashboards is a challenge item. |
-| Dashboard layout | — | Sidebar instead of top navbar; fully responsive; full-width; consistent color theme; charts/graphs; user profile section. |
-| Dashboard home | `/dashboard` | Donor: welcome message + up to 3 recent own requests (hidden if none), with recipient, location, date, time, blood group, status, donor info when inProgress, and edit/delete/view actions; "view my all request" button below. Admin/volunteer: welcome + 3 stat cards (total donors, total funding, total requests). |
-| Profile | `/dashboard/profile` | View/update name, avatar, address (district, upazila), blood group via edit-toggle form; email never editable; returns to read-only after save. |
-| My donation requests | `/dashboard/my-donation-requests` | All own requests in tabular form; filter by pending/inProgress/done/cancelled; pagination (challenge, otherwise show all). |
-| Create donation request | `/dashboard/create-donation-request` | Requester name/email read-only; recipient name/district/upazila; hospital; address; blood group; date; time; message. Status defaults to `pending` with no input field. Blocked users cannot create requests. |
-| Edit donation request | `/dashboard/edit-donation-request/[id]` | Reached from edit buttons in donor/admin tables; donor (own) or admin (any) can edit `pending` requests. |
-| All users (admin) | `/dashboard/all-users` | Tabular users with active/blocked filter; avatar, email, name, role, status; block/unblock, make volunteer, make admin; three-dot menu suggested. |
-| All requests (admin/volunteer) | `/dashboard/all-blood-donation-request` | Same as My Donation Requests, but admin manages all users' requests. Volunteer restricted to filtering + status update only. |
+| Dashboard layout | `/dashboard/*` | Floating sidebar on desktop; sticky topbar + slide-over drawer on mobile/tablet; role-filtered links, profile spotlight, dark/light theme, leaf-scoped loading skeletons. |
+| Dashboard home | `/dashboard` | Donor: welcome + up to 3 recent own requests (hidden if none), "View my all request", giving journey, smart-ranked nearby requests. Admin/volunteer: welcome + 3 stat cards, Daily/Weekly/Monthly area chart, request status breakdown. |
+| Profile | `/dashboard/profile` | View/edit toggle for name, avatar, district, upazila, blood group; email never editable; Better Auth session sync. |
+| My donation requests | `/dashboard/my-donation-requests` | All roles; own requests with status filter and pagination. |
+| Create donation request | `/dashboard/create-donation-request` | All roles; read-only requester name/email, status forced to `pending`, blocked users rejected. |
+| Edit donation request | `/dashboard/edit-donation-request/[id]` | Donor (own) or admin (any); `pending` only. |
+| All users (admin) | `/dashboard/all-users` | Active/blocked filter, block/unblock, make volunteer, make admin, self-protection. |
+| All requests (admin/volunteer) | `/dashboard/all-blood-donation-request` | Status filter + pagination; admin: view/edit/delete/status; volunteer: view details + Done/Cancel only while `inProgress`. |
+| Dashboard funding | `/dashboard/funding` | Rendered inside the dashboard layout for all roles, sharing the same `FundingClient` and data as `/funding`. |
 
-Routes not named in the PDF need to be proposed and approved before implementation.
+All PDF-unnamed routes above were proposed in earlier decisions and are recorded
+in `docs/planning/decisions-log.md`.
 
 ## Donation status lifecycle
 
-`pending` → (donate confirmation) `inProgress` → `done` or `cancelled`.
-Done/cancel buttons are visible only while the status is `inProgress`, and are hidden
-afterward. Tables filter on all four values.
+`pending` → (donor/admin donates) `inProgress` → `done` or `cancelled`.
+Done/cancel buttons appear only while the status is `inProgress`; tables filter on
+all four statuses. Volunteers can only perform `inProgress → done/cancelled`.
 
 ```mermaid
 flowchart LR
-  P["pending"] -->|"Donor confirms donation"| I["inProgress"]
-  I -->|"Donation completed"| D["done"]
-  I -->|"Donation cancelled"| C["cancelled"]
+  P["pending"] -->|"Donor/admin confirms donation"| I["inProgress"]
+  I -->|"Requester, admin, or volunteer completes"| D["done"]
+  I -->|"Requester, admin, or volunteer cancels"| C["cancelled"]
 ```
 
-## Technology stack (from the PDF)
+## Technology stack
 
-- Frontend: Next.js (App Router), one of Hero UI / Daisy UI / ShadCn UI, TypeScript/JavaScript
-- Auth: BetterAuth + MongoDB Adapter + JWT with role-based authentication
-- Backend: Express.js + MongoDB + TypeScript/JavaScript, modular pattern
-- Payment: Stripe or SSLCommerz (recommended)
-- District/upazila data: `https://github.com/nuhil/bangladesh-geocode`
-- Challenges: search page, JWT verification on private APIs, AI-powered chatbot
-  (eligibility, preparation, donation process, aftercare, plus a disclaimer to
-  consult a healthcare professional)
-- Optional: animations (framer-motion/aos), download search results as PDF,
-  daily/weekly/monthly donation charts on the admin dashboard
+- Frontend: Next.js 16 (App Router), React 19, TypeScript, ShadCn UI + Base UI, Tailwind CSS 4, `tw-animate-css`.
+- Auth: Better Auth + MongoDB adapter + JWT plugin + JWKS.
+- Backend: Express.js + MongoDB (native driver) + TypeScript, modular routes/controllers/models/middlewares.
+- Search & location: `bangladesh-geocode` district/upazila data (64 districts).
+- Challenges implemented: donor search, JWT verification on private APIs, AI-powered chatbot (eligibility, preparation, donation process, aftercare, with a medical disclaimer), Stripe Checkout funding.
+- Optional task implemented: daily/weekly/monthly donation charts via `/api/v1/stats/overview`.
 
 ## Delivery requirements
 
-- Separate client and server repositories (resolved: `RoktoChai` and `RoktoChai-server`).
-- At least 20 meaningful client commits and 12 meaningful server commits.
-- README with project name, purpose, live URL, key features, and npm packages used.
-- Frontend config keys and MongoDB credentials secured via environment variables.
-- Deployment must be error-free (no CORS/404/504 errors), routes must reload cleanly,
-  and logged-in users must not be redirected to login on private-route reload.
-- UI must be unique — not similar to module, conceptual, or prior assignment projects.
-  Consistent headings, spacing, buttons, image sizes, equal card heights, new X logo,
-  and full responsiveness across mobile/tablet/desktop.
+- Separate client and server repositories: `RoktoChai` and `RoktoChai-server`.
+- READMEs in both repos with purpose, key features, setup, scripts, and packages.
+- Secrets and MongoDB credentials stored in environment variables (`.env` gitignored).
+- Server-side session guards plus `middleware.ts` ensure private routes reload cleanly
+  without redirecting logged-in users to `/login`.
+- Unique warm ivory/crimson/amber design, equal-height cards, responsive mobile,
+  tablet and desktop layouts, consistent headings/buttons, global `cursor-pointer`
+  and hover feedback on all clickable controls.
 
-## Resolved decisions
+## Further reading
 
-See `docs/planning/decisions-log.md` for the full log. The UI library is **ShadCn UI**
-(already installed in the project), the payment gateway is **Stripe** (Stripe or
-SSLCommerz are allowed by the PDF; SSLCommerz was dropped), and role checks read the
-**JWT payload**. See `docs/planning/stripe-funding-plan.md` for the step-by-step plan.
-
-## Open decisions
-
-1. Exact routes for the pages the PDF does not name.
-2. The role/permission conflicts listed above.
-
-Resolved: ownership uses the immutable user id from the verified JWT
-(`requesterId`), not the client-supplied email.
+- `docs/planning/decisions-log.md` — all approved decisions (#1–#38)
+- `docs/architecture/backend-setup.md` — backend architecture and setup
+- `docs/authentication/better-auth.md` — auth, JWT, and quick test logins
+- `docs/api/backend-endpoints.md` — full API contract
+- `docs/design/*` — design system, navbar, dashboard, and dashboard home
+- `docs/planning/stripe-funding-plan.md` — funding plan and work log
