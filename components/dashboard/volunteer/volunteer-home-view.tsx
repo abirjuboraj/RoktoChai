@@ -2,16 +2,10 @@ import Link from "next/link"
 import { ArrowRight, Droplets, HandCoins, Users } from "lucide-react"
 
 import { AdminChartsClient } from "@/components/dashboard/admin/admin-charts-client"
+import { DashboardGreeting } from "@/components/shared/dashboard-greeting"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getDashboardOverview } from "@/lib/api/stats"
 import { getPrimaryPillButtonClass } from "@/lib/styles"
-
-function getGreeting() {
-  const hour = new Date().getHours()
-  if (hour < 12) return "Good morning"
-  if (hour < 17) return "Good afternoon"
-  return "Good evening"
-}
 
 // Server Component for the volunteer dashboard home view.
 export async function VolunteerHomeView({ userName }: { userName: string }) {
@@ -41,9 +35,7 @@ export async function VolunteerHomeView({ userName }: { userName: string }) {
       {/* Shared welcome band */}
       <div className="flex flex-col gap-4 rounded-2xl border border-border/75 bg-card p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-7">
         <div className="space-y-1.5">
-          <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-            {getGreeting()}
-          </p>
+          <DashboardGreeting />
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Welcome back, {firstName}
           </h1>

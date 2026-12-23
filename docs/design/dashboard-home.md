@@ -19,8 +19,10 @@ status spellings `inProgress` / `cancelled`.
 
 ## Shared welcome band (all roles)
 
-- Eyebrow: time-aware greeting; `h1`: "Welcome back, {firstName}"; one-line
-  contextual subtitle per role.
+- Eyebrow: time-aware greeting rendered by the client component
+  `components/shared/dashboard-greeting.tsx` using the visitor's local clock
+  (so deployed UTC server time never affects it); `h1`: "Welcome back,
+  {firstName}"; one-line contextual subtitle per role.
 - Right-side CTA: donor → **New Request** (`/dashboard/create-donation-request`);
   admin → **Manage Requests**; volunteer → **View All Requests**
   (`/dashboard/all-blood-donation-request`).

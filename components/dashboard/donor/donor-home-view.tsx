@@ -3,6 +3,7 @@ import { ArrowRight, Eye, MapPin, PlusCircle } from "lucide-react"
 
 import { DonationRequestsTable } from "@/components/dashboard/donor/donation-requests-table"
 import { BloodGroupBadge } from "@/components/shared/blood-group-badge"
+import { DashboardGreeting } from "@/components/shared/dashboard-greeting"
 import { DonationStatusBadge } from "@/components/shared/donation-status-badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -14,13 +15,6 @@ import {
   getPrimaryPillButtonClass,
   getSecondaryPillButtonClass,
 } from "@/lib/styles"
-
-function getGreeting() {
-  const hour = new Date().getHours()
-  if (hour < 12) return "Good morning"
-  if (hour < 17) return "Good afternoon"
-  return "Good evening"
-}
 
 // Server Component for the donor dashboard home view.
 export async function DonorHomeView({
@@ -82,9 +76,7 @@ export async function DonorHomeView({
       {/* Shared welcome band */}
       <div className="flex flex-col gap-4 rounded-2xl border border-border/75 bg-card p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-7">
         <div className="space-y-1.5">
-          <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-            {getGreeting()}
-          </p>
+          <DashboardGreeting />
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Welcome back, {firstName}
           </h1>
