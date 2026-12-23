@@ -27,13 +27,13 @@ export const DASHBOARD_NAV_ITEMS: DashboardNavItem[] = [
     label: "My Donation Requests",
     href: "/dashboard/my-donation-requests",
     icon: "my-requests",
-    roles: ["donor"],
+    roles: ["donor", "admin", "volunteer"],
   },
   {
     label: "Create Donation Request",
     href: "/dashboard/create-donation-request",
     icon: "create-request",
-    roles: ["donor"],
+    roles: ["donor", "admin", "volunteer"],
   },
   {
     label: "All Users",

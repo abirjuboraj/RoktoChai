@@ -34,7 +34,7 @@ All responses use `{ success, message?, data? }`; errors use
 | GET | `/all` | admin/volunteer | All requests; same status filter |
 | GET | `/donated` | token | Requests where `donorId` is the signed-in user (giving journey) |
 | GET | `/:id` | token | Private details page data |
-| POST | `/` | donor/admin, active | Create request; status forced to `pending` |
+| POST | `/` | token, active (all roles) | Create request; status forced to `pending` |
 | PATCH | `/:id` | owner/admin, active | Edit pending request |
 | DELETE | `/:id` | owner/admin | Delete request |
 | PATCH | `/:id/donate` | donor/admin, active | `pending → inProgress`; stores donor name/email/id from JWT; the requester cannot donate to their own request (403) |

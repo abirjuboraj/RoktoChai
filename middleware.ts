@@ -13,8 +13,14 @@ function hasSessionCookie(request: NextRequest) {
 }
 
 const ROLE_RULES: { prefix: string; roles: string[] }[] = [
-  { prefix: "/dashboard/create-donation-request", roles: ["donor"] },
-  { prefix: "/dashboard/my-donation-requests", roles: ["donor"] },
+  {
+    prefix: "/dashboard/create-donation-request",
+    roles: ["donor", "admin", "volunteer"],
+  },
+  {
+    prefix: "/dashboard/my-donation-requests",
+    roles: ["donor", "admin", "volunteer"],
+  },
   { prefix: "/dashboard/all-users", roles: ["admin"] },
   {
     prefix: "/dashboard/all-blood-donation-request",

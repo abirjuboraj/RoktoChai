@@ -17,7 +17,7 @@ export async function getPublicDonationRequests(): Promise<DonationRequest[]> {
   }
 }
 
-// Server-only reader: fetches the signed-in donor's own donation requests.
+// Server-only reader: fetches the signed-in user's own donation requests.
 export async function getMyDonationRequests(
   status?: DonationStatus
 ): Promise<DonationRequest[]> {

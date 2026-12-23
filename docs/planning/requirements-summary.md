@@ -15,11 +15,13 @@ management, funding, role-based access control, search, and an AI chatbot.
 | --- | --- |
 | Admin | Access to all features: user management, donation requests, content management. Can block/unblock users, change roles, and manage every user's donation requests. |
 | Donor (default) | Register, view donation requests, respond to them, maintain own profile, and create/edit/delete only own donation requests. |
-| Volunteer | Per section 4.3: may only view all donation requests with filtering and update donation status. Restricted from all other actions. |
+| Volunteer | Per section 4.3: may view all donation requests with filtering and update donation status. All signed-in roles (donor, volunteer, admin) can also create donation requests and view their own requests under My Donation Requests. |
 
 Notes to resolve:
 - Section 2.1 says volunteers "can create and manage donation requests", which
-  conflicts with section 4.3. Section 4.3 is the stricter, more specific rule.
+  conflicts with section 4.3. Section 4.3 is the stricter, more specific rule;
+  creation and My Donation Requests are now open to every role, while the other
+  restrictions remain unchanged.
 - Section 2.1 says to make an admin by editing the database, while section 4.2
   gives admins a "make admin" button in the UI.
 - The Guidelines section mentions a "Polling and Survey application" — leftover

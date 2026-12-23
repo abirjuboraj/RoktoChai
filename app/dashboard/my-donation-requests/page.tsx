@@ -2,10 +2,13 @@ import { MyRequestsClient } from "@/components/dashboard/donor/my-requests-clien
 import { getMyDonationRequests } from "@/lib/api/donation-requests"
 import { requireDashboardRole } from "@/lib/session"
 
-// Server Component: verifies donor role, fetches the donor's own requests
+// Server Component: verifies the user's role, fetches their own requests
 // with the JWT on the server, and renders the interactive client table.
 export default async function MyDonationRequestsPage() {
-  await requireDashboardRole(["donor"], "/dashboard/my-donation-requests")
+  await requireDashboardRole(
+    ["donor", "admin", "volunteer"],
+    "/dashboard/my-donation-requests"
+  )
 
   const requests = await getMyDonationRequests()
 
