@@ -33,7 +33,7 @@ Resolved conflicts:
 
 | Page | Route | Implementation |
 | --- | --- | --- |
-| Home | `/` | Navbar (Donation Requests, FAQs, Login/Register before auth; Donation Requests, Funding, FAQs, avatar dropdown after auth). Hero banner with "Join as a Donor" and "Search Donors", live Featured Requests + How It Works, FAQ/community teasers, contact form + helpline, themed footer. |
+| Home | `/` | Navbar (Donation Requests, FAQs, Login/Register before auth; Donation Requests, Funding, FAQs, avatar dropdown after auth). Hero banner with "Join as a Donor" and "Search Donors", live Featured Requests + How It Works, expandable inline FAQ answers + community teaser, contact form + helpline, themed footer. |
 | Blood donation requests | `/donation-requests` | Pending requests only; blood-group filter, card/table view switcher, pagination, View → private details page. Uses `(list)/loading.tsx` so `[id]` never shows the list skeleton. |
 | Request details | `/donation-requests/[id]` | Signed-in only; full request data, donor confirmation modal for donors/admins (read-only name/email), view-only state for volunteers. |
 | Registration | `/register` | Email, name, avatar (ImgBB), blood group, district, upazila, password, confirm_password. Default role `donor`, status `active`. No email verification, password reset or social login. |

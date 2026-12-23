@@ -109,13 +109,15 @@ export function FundingFaqTeaser() {
               <ul className="divide-y divide-border/60 rounded-2xl border border-border/70 bg-muted/30">
                 {teaserFaqs.map((faq) => (
                   <li key={faq.question}>
-                    <Link
-                      href="/faqs"
-                      className="group flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-primary/5 hover:text-primary"
-                    >
-                      <span className="min-w-0">{faq.question}</span>
-                      <ChevronRight className="size-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
-                    </Link>
+                    <details className="group">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-primary/5 hover:text-primary [&::-webkit-details-marker]:hidden">
+                        <span className="min-w-0">{faq.question}</span>
+                        <ChevronRight className="size-4 shrink-0 text-primary transition-transform group-open:rotate-90" />
+                      </summary>
+                      <p className="border-t border-border/50 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+                        {faq.answer}
+                      </p>
+                    </details>
                   </li>
                 ))}
               </ul>
