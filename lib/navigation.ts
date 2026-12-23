@@ -36,6 +36,12 @@ export const DASHBOARD_NAV_ITEMS: DashboardNavItem[] = [
     roles: ["donor", "admin", "volunteer"],
   },
   {
+    label: "Funding",
+    href: "/dashboard/funding",
+    icon: "funding",
+    roles: ["donor", "admin", "volunteer"],
+  },
+  {
     label: "All Users",
     href: "/dashboard/all-users",
     icon: "all-users",

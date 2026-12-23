@@ -59,6 +59,7 @@ export type DashboardNavIcon =
   | "profile"
   | "my-requests"
   | "create-request"
+  | "funding"
   | "all-users"
   | "all-requests"
 
