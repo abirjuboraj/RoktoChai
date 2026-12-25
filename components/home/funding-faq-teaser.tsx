@@ -13,6 +13,7 @@ import {
   getPrimaryPillButtonClass,
   getSecondaryPillButtonClass,
 } from "@/lib/styles"
+import { cn } from "@/lib/utils"
 
 const TEASER_QUESTIONS = [
   "Who is eligible to donate blood?",
@@ -43,7 +44,7 @@ export function FundingFaqTeaser() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-2 [&:has(details[open])]:items-start">
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
           {/* Funding teaser */}
           <Card className="flex flex-col overflow-hidden border-border/75 bg-card shadow-xs transition-all hover:border-primary/35 hover:shadow-md hover:shadow-primary/5">
             <div
@@ -91,8 +92,8 @@ export function FundingFaqTeaser() {
             </CardContent>
           </Card>
 
-          {/* FAQ teaser */}
-          <Card className="flex flex-col border-border/75 bg-card shadow-xs transition-all hover:border-primary/35 hover:shadow-md hover:shadow-primary/5">
+          {/* FAQ teaser — click-toggled answers float above the card so neither card grows */}
+          <Card className="flex flex-col overflow-visible border-border/75 bg-card shadow-xs transition-all hover:border-primary/35 hover:shadow-md hover:shadow-primary/5">
             <CardContent className="flex flex-1 flex-col gap-5 p-6 sm:p-7">
               <div className="space-y-3">
                 <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -107,19 +108,33 @@ export function FundingFaqTeaser() {
               </div>
 
               <ul className="divide-y divide-border/60 rounded-2xl border border-border/70 bg-muted/30">
-                {teaserFaqs.map((faq) => (
-                  <li key={faq.question}>
-                    <details className="group">
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-primary/5 hover:text-primary [&::-webkit-details-marker]:hidden">
-                        <span className="min-w-0">{faq.question}</span>
-                        <ChevronRight className="size-4 shrink-0 text-primary transition-transform group-open:rotate-90" />
-                      </summary>
-                      <p className="border-t border-border/50 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
-                        {faq.answer}
-                      </p>
-                    </details>
-                  </li>
-                ))}
+                {teaserFaqs.map((faq, index) => {
+                  const isLast = index === teaserFaqs.length - 1
+
+                  return (
+                    <li key={faq.question} className="relative">
+                      {/* Click toggles the answer; absolute positioning keeps both cards compact. */}
+                      <details
+                        name="home-faq"
+                        className="group relative [&[open]]:z-20"
+                      >
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-primary/5 hover:text-primary [&::-webkit-details-marker]:hidden">
+                          <span className="min-w-0">{faq.question}</span>
+                          <ChevronRight className="size-4 shrink-0 text-primary transition-transform duration-200 group-open:rotate-90" />
+                        </summary>
+                        <p
+                          className={cn(
+                            "pointer-events-none absolute top-[calc(100%+0.35rem)] right-3 left-3 z-30",
+                            "rounded-xl border border-primary/20 bg-popover p-3.5 text-sm leading-relaxed text-muted-foreground shadow-xl shadow-foreground/10",
+                            isLast && "top-auto bottom-[calc(100%+0.35rem)]"
+                          )}
+                        >
+                          {faq.answer}
+                        </p>
+                      </details>
+                    </li>
+                  )
+                })}
               </ul>
 
               <Link
