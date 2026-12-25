@@ -1,23 +1,23 @@
 "use client"
 
-import { useState } from "react"
+import Image from "next/image"
+import { useRef, useState } from "react"
 import {
+  Download,
   Droplet,
-  LayoutGrid,
   Loader2,
+  Mail,
   MapPin,
   Search,
-  Table as TableIcon,
-  User,
+  Users,
 } from "lucide-react"
 import { toast } from "sonner"
 
 import { BloodGroupBadge } from "@/components/shared/blood-group-badge"
 import { LocationSelectFields } from "@/components/shared/location-select-fields"
 import { PaginationControls } from "@/components/shared/pagination-controls"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import {
   Table,
@@ -27,28 +27,75 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { BLOOD_GROUPS } from "@/lib/constants"
 import { searchDonors, type DonorSearchResult } from "@/lib/api/users"
+import { BLOOD_GROUPS } from "@/lib/constants"
+import { downloadElementAsPdf } from "@/lib/export-donors-pdf"
 import { getPrimaryPillButtonClass, SELECT_FIELD_CLASS } from "@/lib/styles"
 import type { BloodGroup } from "@/types"
+
+type SearchFilters = {
+  bloodGroup: BloodGroup | ""
+  district: string
+  upazila: string
+}
+
+const pageSize = 10
+
+function getDonorKey(donor: DonorSearchResult) {
+  return donor._id ?? donor.id ?? donor.email ?? donor.name
+}
+
+// Inline hex styles keep the off-screen PDF report independent of Tailwind's
+// oklch palette so html2canvas renders it faithfully.
+const pdfTh = {
+  padding: "10px 12px",
+  borderBottom: "1px solid #e2e8f0",
+  backgroundColor: "#fff1f2",
+  color: "#9f1239",
+  fontSize: "10px",
+  fontWeight: 700,
+  letterSpacing: "0.08em",
+  textTransform: "uppercase" as const,
+  textAlign: "left" as const,
+}
+const pdfTd = {
+  padding: "11px 12px",
+  borderBottom: "1px solid #e2e8f0",
+  fontSize: "12px",
+  color: "#334155",
+  textAlign: "left" as const,
+}
 
 export function SearchDonorsClient() {
   const [bloodGroup, setBloodGroup] = useState<BloodGroup | "">("")
   const [district, setDistrict] = useState("")
   const [upazila, setUpazila] = useState("")
+  const [appliedFilters, setAppliedFilters] = useState<SearchFilters>({
+    bloodGroup: "",
+    district: "",
+    upazila: "",
+  })
   const [isSearching, setIsSearching] = useState(false)
   const [hasSearched, setHasSearched] = useState(false)
+  const [isExporting, setIsExporting] = useState(false)
   const [donors, setDonors] = useState<DonorSearchResult[]>([])
-  const [viewMode, setViewMode] = useState<"card" | "table">("card")
   const [page, setPage] = useState(1)
+  const reportRef = useRef<HTMLDivElement>(null)
 
-  const pageSize = 9
   const totalPages = Math.max(1, Math.ceil(donors.length / pageSize))
   const safePage = Math.min(page, totalPages)
-  const paginatedDonors = donors.slice(
-    (safePage - 1) * pageSize,
-    safePage * pageSize
-  )
+  const startIndex = (safePage - 1) * pageSize
+  const paginatedDonors = donors.slice(startIndex, startIndex + pageSize)
+  const showingFrom = donors.length === 0 ? 0 : startIndex + 1
+  const showingTo = Math.min(startIndex + pageSize, donors.length)
+
+  const activeFilters = [
+    appliedFilters.bloodGroup
+      ? `Blood group: ${appliedFilters.bloodGroup}`
+      : null,
+    appliedFilters.district ? `District: ${appliedFilters.district}` : null,
+    appliedFilters.upazila ? `Upazila: ${appliedFilters.upazila}` : null,
+  ].filter((item): item is string => Boolean(item))
 
   async function handleSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -70,6 +117,7 @@ export function SearchDonorsClient() {
       }
 
       setDonors(result.data)
+      setAppliedFilters({ bloodGroup, district, upazila })
       setPage(1)
       setHasSearched(true)
     } catch {
@@ -78,6 +126,23 @@ export function SearchDonorsClient() {
       setHasSearched(true)
     } finally {
       setIsSearching(false)
+    }
+  }
+
+  async function handleDownloadPdf() {
+    if (!reportRef.current) return
+    setIsExporting(true)
+    try {
+      const date = new Date().toISOString().slice(0, 10)
+      await downloadElementAsPdf(
+        reportRef.current,
+        `roktochai-donors-${date}.pdf`
+      )
+      toast.success("Search results downloaded as PDF")
+    } catch {
+      toast.error("Could not generate the PDF. Please try again.")
+    } finally {
+      setIsExporting(false)
     }
   }
 
@@ -162,186 +227,319 @@ export function SearchDonorsClient() {
         </CardContent>
       </Card>
 
-      {/* Results (hidden by default until user clicks Search) */}
+      {/* Results */}
       {hasSearched ? (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-foreground">
-              Matching Donors ({donors.length})
-            </h2>
+        donors.length === 0 ? (
+          <Card className="border-dashed border-border/80 bg-card/70">
+            <CardContent className="flex flex-col items-center justify-center gap-2 py-12 text-center">
+              <p className="text-base font-bold text-foreground">
+                No matching donors found
+              </p>
+              <p className="max-w-md text-sm text-muted-foreground">
+                Try broadening your district, upazila, or blood group filter.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <section className="overflow-hidden rounded-3xl border border-border/75 bg-card shadow-sm shadow-foreground/[0.03]">
+            {/* Panel header */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 bg-linear-to-r from-primary/[0.06] via-transparent to-amber-500/[0.05] px-5 py-4 sm:px-7 sm:py-5">
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-primary/15 bg-primary/10 text-primary">
+                  <Users className="size-5" />
+                </span>
+                <div>
+                  <h2 className="text-base font-bold tracking-tight text-foreground sm:text-lg">
+                    Matching Donors
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    {donors.length} active donor{donors.length === 1 ? "" : "s"}{" "}
+                    found
+                  </p>
+                </div>
+              </div>
 
-            {donors.length > 0 ? (
-              <div className="hidden items-center rounded-full border border-border/80 bg-card p-1 sm:inline-flex">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={viewMode === "card" ? "default" : "ghost"}
-                  onClick={() => setViewMode("card")}
-                  aria-label="Card view"
-                  className="h-8 cursor-pointer rounded-full px-3"
-                >
-                  <LayoutGrid className="size-4" />
-                  Cards
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={viewMode === "table" ? "default" : "ghost"}
-                  onClick={() => setViewMode("table")}
-                  aria-label="Table view"
-                  className="h-8 cursor-pointer rounded-full px-3"
-                >
-                  <TableIcon className="size-4" />
-                  Table
-                </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleDownloadPdf}
+                disabled={isExporting}
+                className="h-9 cursor-pointer rounded-full border-border/80 bg-background/80 px-4 text-xs font-semibold sm:text-sm"
+              >
+                {isExporting ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Preparing PDF...
+                  </>
+                ) : (
+                  <>
+                    <Download className="size-4" />
+                    Download PDF
+                  </>
+                )}
+              </Button>
+            </div>
+
+            {/* Applied filters */}
+            {activeFilters.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2 border-b border-border/60 px-5 py-3 sm:px-7">
+                <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                  Filters
+                </span>
+                {activeFilters.map((filter) => (
+                  <span
+                    key={filter}
+                    className="rounded-full border border-primary/15 bg-primary/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-primary"
+                  >
+                    {filter}
+                  </span>
+                ))}
               </div>
             ) : null}
-          </div>
 
-          {donors.length === 0 ? (
-            <Card className="border-dashed border-border/80 bg-card/70">
-              <CardContent className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-                <p className="text-base font-bold text-foreground">
-                  No matching donors found
-                </p>
-                <p className="max-w-md text-sm text-muted-foreground">
-                  Try broadening your district, upazila, or blood group filter.
-                </p>
-              </CardContent>
-            </Card>
-          ) : (
-            <>
-              {/* Card view: always shown on mobile, or on sm+ when viewMode === "card" */}
-              <div
-                className={
-                  viewMode === "card"
-                    ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-                    : "grid gap-5 sm:hidden"
-                }
-              >
-                {paginatedDonors.map((donor) => {
-                  const key = donor._id ?? donor.id ?? donor.email ?? donor.name
-                  const initial =
-                    donor.name.trim().charAt(0).toUpperCase() || "D"
+            {/* Premium donor table */}
+            <div className="overflow-x-auto">
+              <Table className="min-w-[560px] md:min-w-[720px]">
+                <TableHeader className="bg-muted/35 [&_tr]:border-border/60">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="hidden w-12 pl-5 text-[11px] font-bold tracking-wider text-muted-foreground uppercase sm:table-cell sm:pl-7">
+                      #
+                    </TableHead>
+                    <TableHead className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                      Donor
+                    </TableHead>
+                    <TableHead className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                      Blood Group
+                    </TableHead>
+                    <TableHead className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                      Location
+                    </TableHead>
+                    <TableHead className="hidden text-[11px] font-bold tracking-wider text-muted-foreground uppercase md:table-cell">
+                      Email
+                    </TableHead>
+                    <TableHead className="pr-5 text-right text-[11px] font-bold tracking-wider text-muted-foreground uppercase sm:pr-7">
+                      Status
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="[&_tr]:border-border/50">
+                  {paginatedDonors.map((donor, index) => {
+                    const initial =
+                      donor.name.trim().charAt(0).toUpperCase() || "D"
 
-                  return (
-                    <Card
-                      key={key}
-                      className="border-border/75 bg-card transition-colors hover:border-primary/40"
-                    >
-                      <CardHeader className="flex flex-row items-center justify-between gap-3 pb-3">
-                        <div className="flex items-center gap-3">
-                          {donor.image ? (
-                            <img
-                              src={donor.image}
-                              alt={donor.name}
-                              className="size-11 rounded-full border border-border/70 object-cover"
+                    return (
+                      <TableRow
+                        key={getDonorKey(donor)}
+                        className="group hover:bg-primary/[0.035]"
+                      >
+                        <TableCell className="hidden pl-5 font-mono text-xs text-muted-foreground/70 tabular-nums sm:table-cell sm:pl-7">
+                          {String(startIndex + index + 1).padStart(2, "0")}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-primary/20 bg-linear-to-br from-rose-500/15 to-amber-400/20 text-sm font-bold text-primary">
+                              {donor.image ? (
+                                <Image
+                                  src={donor.image}
+                                  alt={donor.name}
+                                  width={40}
+                                  height={40}
+                                  unoptimized
+                                  className="size-full object-cover"
+                                />
+                              ) : (
+                                initial
+                              )}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold text-foreground">
+                                {donor.name}
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                Registered donor
+                              </p>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          {donor.bloodGroup ? (
+                            <BloodGroupBadge
+                              bloodGroup={donor.bloodGroup}
+                              size="sm"
                             />
                           ) : (
-                            <div className="flex size-11 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-sm font-bold text-primary">
-                              {initial}
-                            </div>
+                            <span className="text-muted-foreground">—</span>
                           )}
-                          <div>
-                            <h3 className="font-bold text-foreground">
-                              {donor.name}
-                            </h3>
-                            <Badge
-                              variant="outline"
-                              className="mt-0.5 border-emerald-500/30 bg-emerald-500/10 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
-                            >
-                              Active Donor
-                            </Badge>
-                          </div>
-                        </div>
-
-                        {donor.bloodGroup ? (
-                          <BloodGroupBadge
-                            bloodGroup={donor.bloodGroup}
-                            size="sm"
-                          />
-                        ) : null}
-                      </CardHeader>
-
-                      <CardContent className="space-y-2 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-2">
-                          <MapPin className="size-4 shrink-0 text-primary" />
-                          <span>
-                            {donor.upazila && donor.district
-                              ? `${donor.upazila}, ${donor.district}`
-                              : donor.district || "Location not specified"}
-                          </span>
-                        </div>
-                        {donor.email ? (
+                        </TableCell>
+                        <TableCell>
                           <div className="flex items-center gap-2">
-                            <User className="size-4 shrink-0 text-primary" />
-                            <span className="truncate">{donor.email}</span>
+                            <MapPin className="size-3.5 shrink-0 text-primary/70" />
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-foreground/90">
+                                {donor.upazila || "—"}
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                {donor.district || "Location not specified"}
+                              </p>
+                            </div>
                           </div>
-                        ) : null}
-                      </CardContent>
-                    </Card>
-                  )
-                })}
+                        </TableCell>
+                        <TableCell className="hidden max-w-[220px] md:table-cell">
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <Mail className="size-3.5 shrink-0 text-primary/70" />
+                            <span className="truncate text-xs">
+                              {donor.email || "—"}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="pr-5 text-right sm:pr-7">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                            <span className="size-1.5 rounded-full bg-emerald-500" />
+                            Active
+                          </span>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Pagination footer */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 bg-muted/20 px-5 py-3 sm:px-7">
+              <div className="space-y-0.5">
+                <p className="text-xs text-muted-foreground">
+                  Showing{" "}
+                  <span className="font-semibold text-foreground">
+                    {showingFrom}–{showingTo}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-semibold text-foreground">
+                    {donors.length}
+                  </span>{" "}
+                  donors
+                </p>
+                <p className="text-[11px] text-muted-foreground/80 sm:hidden">
+                  Swipe sideways to view all columns
+                </p>
               </div>
-
-              {/* Table view: sm+ only when viewMode === "table" */}
-              {viewMode === "table" ? (
-                <Card className="hidden overflow-hidden border-border/75 bg-card shadow-xs sm:block">
-                  <CardContent className="p-0">
-                    <Table>
-                      <TableHeader>
-                        <TableRow className="bg-muted/40 hover:bg-muted/40">
-                          <TableHead className="pl-5">Donor</TableHead>
-                          <TableHead>Blood Group</TableHead>
-                          <TableHead>Location</TableHead>
-                          <TableHead className="pr-5">Email</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {paginatedDonors.map((donor) => {
-                          const key =
-                            donor._id ?? donor.id ?? donor.email ?? donor.name
-                          return (
-                            <TableRow key={key}>
-                              <TableCell className="pl-5 font-semibold text-foreground">
-                                {donor.name}
-                              </TableCell>
-                              <TableCell>
-                                {donor.bloodGroup ? (
-                                  <BloodGroupBadge
-                                    bloodGroup={donor.bloodGroup}
-                                    size="sm"
-                                  />
-                                ) : (
-                                  "—"
-                                )}
-                              </TableCell>
-                              <TableCell className="text-muted-foreground">
-                                {donor.upazila && donor.district
-                                  ? `${donor.upazila}, ${donor.district}`
-                                  : donor.district || "Location not specified"}
-                              </TableCell>
-                              <TableCell className="pr-5 text-muted-foreground">
-                                {donor.email || "—"}
-                              </TableCell>
-                            </TableRow>
-                          )
-                        })}
-                      </TableBody>
-                    </Table>
-                  </CardContent>
-                </Card>
-              ) : null}
-
               <PaginationControls
                 currentPage={safePage}
                 totalPages={totalPages}
                 onPageChange={setPage}
+                className="p-0 sm:pb-0"
               />
-            </>
-          )}
-        </div>
+            </div>
+          </section>
+        )
       ) : null}
+
+      {/* Off-screen HTML report used to generate the PDF (all matching donors) */}
+      <div
+        ref={reportRef}
+        aria-hidden="true"
+        style={{
+          position: "fixed",
+          left: "-10000px",
+          top: 0,
+          width: 794,
+          padding: 40,
+          backgroundColor: "#ffffff",
+          color: "#0f172a",
+          fontFamily: "Arial, Helvetica, sans-serif",
+        }}
+      >
+        <div
+          style={{
+            height: 6,
+            borderRadius: 3,
+            background: "linear-gradient(90deg, #e11d48, #f59e0b)",
+            marginBottom: 24,
+          }}
+        />
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            borderBottom: "1px solid #e2e8f0",
+            paddingBottom: 18,
+            marginBottom: 20,
+          }}
+        >
+          <div>
+            <p
+              style={{
+                margin: 0,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.16em",
+                textTransform: "uppercase",
+                color: "#e11d48",
+              }}
+            >
+              RoktoChai
+            </p>
+            <h1 style={{ margin: "6px 0 0", fontSize: 24, color: "#0f172a" }}>
+              Donor Search Results
+            </h1>
+          </div>
+          <p style={{ margin: 0, fontSize: 11, color: "#64748b" }}>
+            Generated {new Date().toLocaleDateString("en-GB")}
+          </p>
+        </div>
+
+        <p style={{ margin: "0 0 18px", fontSize: 12, color: "#475569" }}>
+          <strong style={{ color: "#0f172a" }}>{donors.length}</strong> active
+          donor{donors.length === 1 ? "" : "s"} found
+          {activeFilters.length > 0 ? ` · ${activeFilters.join(" · ")}` : ""}
+        </p>
+
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr>
+              <th style={pdfTh}>#</th>
+              <th style={pdfTh}>Donor</th>
+              <th style={pdfTh}>Blood Group</th>
+              <th style={pdfTh}>District</th>
+              <th style={pdfTh}>Upazila</th>
+              <th style={pdfTh}>Email</th>
+              <th style={pdfTh}>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {donors.map((donor, index) => (
+              <tr key={getDonorKey(donor)}>
+                <td style={pdfTd}>{index + 1}</td>
+                <td style={{ ...pdfTd, fontWeight: 700, color: "#0f172a" }}>
+                  {donor.name}
+                </td>
+                <td style={{ ...pdfTd, fontWeight: 700, color: "#be123c" }}>
+                  {donor.bloodGroup || "—"}
+                </td>
+                <td style={pdfTd}>{donor.district || "—"}</td>
+                <td style={pdfTd}>{donor.upazila || "—"}</td>
+                <td style={{ ...pdfTd, fontSize: 11 }}>{donor.email || "—"}</td>
+                <td style={{ ...pdfTd, color: "#047857", fontWeight: 600 }}>
+                  Active
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <p
+          style={{
+            marginTop: 24,
+            paddingTop: 12,
+            borderTop: "1px solid #e2e8f0",
+            fontSize: 10,
+            color: "#94a3b8",
+          }}
+        >
+          RoktoChai Donor Directory · For blood donation coordination only.
+        </p>
+      </div>
     </div>
   )
 }
