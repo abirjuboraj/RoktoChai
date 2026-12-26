@@ -83,6 +83,7 @@ function LoginForm() {
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [loadingRole, setLoadingRole] = useState<string | null>(null)
 
   async function loginWith(emailValue: string, passwordValue: string) {
     setIsLoading(true)
@@ -108,6 +109,7 @@ function LoginForm() {
       toast.error("Login failed. Please try again.")
     } finally {
       setIsLoading(false)
+      setLoadingRole(null)
     }
   }
 
@@ -214,8 +216,11 @@ function LoginForm() {
               key={account.role}
               type="button"
               disabled={isLoading}
-              onClick={() => void loginWith(account.email, account.password)}
-              className="group flex cursor-pointer flex-col gap-2 rounded-2xl border border-border/70 bg-card/90 p-3 text-left shadow-xs transition-all hover:border-primary/40 hover:bg-secondary/60 hover:shadow-md disabled:opacity-60"
+              onClick={() => {
+                setLoadingRole(account.role)
+                void loginWith(account.email, account.password)
+              }}
+              className="group flex cursor-pointer flex-col gap-2 rounded-2xl border border-border/70 bg-card/90 p-3 text-left shadow-xs transition-all hover:border-primary/40 hover:bg-secondary/60 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
             >
               <div className="flex items-center justify-between gap-2">
                 <span
@@ -226,7 +231,7 @@ function LoginForm() {
                 >
                   {account.role}
                 </span>
-                {isLoading ? (
+                {loadingRole === account.role ? (
                   <Loader2 className="size-3.5 animate-spin text-primary" />
                 ) : (
                   <ArrowRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
