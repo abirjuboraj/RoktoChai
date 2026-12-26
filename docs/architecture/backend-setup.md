@@ -10,7 +10,7 @@ flowchart LR
   R --> CT["Controllers / Validation"]
   CT --> M["Typed MongoDB Model Functions"]
   M --> DB[("MongoDB")]
-  R -->|"AI chat (Gemini + curated knowledge)"| G["Google GenAI"]
+  R -->|"AI chat (Gemini grounded in factual knowledge)"| G["Google GenAI"]
   R -->|"Hosted Checkout"| S["Stripe"]
 ```
 
@@ -48,9 +48,9 @@ RoktoChai-server/
 │   │   ├── db.ts                # Cached MongoClient / Db accessors
 │   │   ├── env.ts               # Environment helpers (Gemini key/model)
 │   │   ├── stripe.ts            # Lazy Stripe singleton
-│   │   ├── chat-fallback.ts     # Curated fallback answers
-│   │   ├── chat-knowledge.ts    # FAQ-aware knowledge base
-│   │   └── chat-prompt.ts       # System prompt builder for Gemini
+│   │   ├── chat-fallback.ts     # Service-unavailable status notice only
+│   │   ├── chat-knowledge.ts    # Factual knowledge base (no canned answers)
+│   │   └── chat-prompt.ts       # System instructions + knowledge for Gemini
 │   ├── routes/index.ts          # Aggregator mounted at /api/v1
 │   ├── routes/                  # health, donation-request, user, stats, chat, funding
 │   ├── controllers/             # HTTP handlers and request validation
